@@ -1,7 +1,7 @@
 // Acceptance replay against the built app. No local browser profile is reused.
 import assert from "node:assert/strict"
 import { chromium } from "playwright-core"
-import { preview, createServer } from "vite"
+import { preview } from "vite"
 import { existsSync } from "node:fs"
 import { readFile } from "node:fs/promises"
 import catalog from "../data/catalog.json" with { type: "json" }
@@ -244,58 +244,51 @@ async function smallScreen(width) {
   await page.close()
 }
 
-// The moderated study is served only by Vite dev. Simulate both assignments,
-// cancellation, expiry and export without creating any participant records.
+// Exercise the second production entry on the same origin as the player app.
 async function study() {
-  const dev = await createServer({ server: { host: "127.0.0.1", port: 0, hmr: false, watch: null } })
-  try {
-    await dev.listen()
-    const page = await open(360, 740)
-    await page.clock.install()
-    await page.goto("http://127.0.0.1:" + dev.httpServer.address().port + "/evaluation/study.html")
-    await page.evaluate(() => {
-      localStorage.setItem("gamesml.profile.v1", "untouched")
-      let first = true
-      crypto.getRandomValues = values => {
-        values[0] = first ? 0 : 255
-        first = false
-        return values
-      }
-    })
-    const click = name => page.getByRole("button", { name, exact: true }).click()
-    for (const name of ["Moto X3M", "2048"]) {
-      await click("Начать")
-      await click("Головоломки")
-      await click("Подобрать игры")
-      assert.equal(await page.locator("h1").innerText(), name)
-      await click("Нравится")
-      await click("Выбрать " + name)
-      await click("Вернуться")
-      await click("Выбрать " + name)
-      await click("Да, выбираю")
-      await click("Следующий участник")
+  const page = await open(360, 740)
+  await page.clock.install()
+  await page.goto(url + "/evaluation/study.html")
+  await page.evaluate(() => {
+    localStorage.setItem("gamesml.profile.v1", "untouched")
+    let first = true
+    crypto.getRandomValues = values => {
+      values[0] = first ? 0 : 255
+      first = false
+      return values
     }
+  })
+  const click = name => page.getByRole("button", { name, exact: true }).click()
+  for (const name of ["Moto X3M", "2048"]) {
     await click("Начать")
-    await click("Завершить без выбора")
+    await click("Головоломки")
+    await click("Подобрать игры")
+    assert.equal(await page.locator("h1").innerText(), name)
+    await click("Нравится")
+    await click("Выбрать " + name)
+    await click("Вернуться")
+    await click("Выбрать " + name)
+    await click("Да, выбираю")
     await click("Следующий участник")
-    await click("Начать")
-    await click("Пропустить")
-    await page.locator(".launch").click()
-    await page.clock.fastForward(92000)
-    await click("Результаты")
-    const [download] = await Promise.all([page.waitForEvent("download"), page.locator("[download]").click()])
-    const { results } = JSON.parse(await readFile(await download.path(), "utf8"))
-    assert.deepEqual(results.map(r => [r.group, r.gameId, r.launch]), [
-      ["catalog", "test-moto-x3m", false], ["personal", "test-2048", false],
-      ["personal", null, false], ["personal", null, false],
-    ])
-    assert.equal(results[3].elapsedMs, 90000)
-    assert.equal(await page.evaluate(() => localStorage.getItem("gamesml.profile.v1")), "untouched")
-    await page.close()
-    console.log("Study arms, timeout, cancellation, export and isolation OK")
-  } finally {
-    await dev.close()
   }
+  await click("Начать")
+  await click("Завершить без выбора")
+  await click("Следующий участник")
+  await click("Начать")
+  await click("Пропустить")
+  await page.locator(".launch").click()
+  await page.clock.fastForward(92000)
+  await click("Результаты")
+  const [download] = await Promise.all([page.waitForEvent("download"), page.locator("[download]").click()])
+  const { results } = JSON.parse(await readFile(await download.path(), "utf8"))
+  assert.deepEqual(results.map(r => [r.group, r.gameId, r.launch]), [
+    ["catalog", "test-moto-x3m", false], ["personal", "test-2048", false],
+    ["personal", null, false], ["personal", null, false],
+  ])
+  assert.equal(results[3].elapsedMs, 90000)
+  assert.equal(await page.evaluate(() => localStorage.getItem("gamesml.profile.v1")), "untouched")
+  await page.close()
+  console.log("Study arms, timeout, cancellation, export and isolation OK")
 }
 
 try {
