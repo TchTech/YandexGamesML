@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
 import test from 'node:test'
 import catalog from '../../data/catalog.json' with { type: 'json' }
 import { rankGames } from './index.ts'
@@ -18,6 +19,10 @@ test('test catalog has unique IDs, public HTTPS URLs and local covers', () => {
   for (const game of catalog) {
     assert.match(game.id, /^test-[a-z0-9-]+$/)
     assert.equal(game.imageUrl, `/covers/${game.id}.webp`)
+    const cover = readFileSync(new URL(`../../public${game.imageUrl}`, import.meta.url))
+    assert.equal(cover.toString('ascii', 0, 4), 'RIFF', game.imageUrl)
+    assert.equal(cover.toString('ascii', 8, 12), 'WEBP', game.imageUrl)
+    assert.equal(cover.readUInt32LE(4) + 8, cover.length, game.imageUrl)
     assert.ok(Array.isArray(game.genres) && new Set(game.genres).size >= 2)
     for (const field of [game.title, game.description, ...game.genres]) {
       assert.ok(typeof field === 'string' && field.trim())
