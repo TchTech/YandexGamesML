@@ -20,3 +20,9 @@ the last shown card can resume, and only if it has no feedback.
 8. Confirm full reset. Verify removal of the profile key and a clean start.
 9. With localStorage disabled, verify the warning and repeat votes, launch,
    and reset. The in-memory profile is limited to this page.
+10. Focus «Нравится» and hold Enter. Release it and check that exactly one
+    game was rated. Press Enter again to rate the next game.
+11. Open the same address in a second tab of the same browser profile. Vote
+    in the first tab. Check the second tab shows the new card and saved list
+    without an extra impression. Reset in the first tab while the second tab
+    has a genre dialog open. Both tabs should return to onboarding.
