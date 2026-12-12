@@ -7,7 +7,8 @@
       "Гонки",
       "Спорт"
     ],
-    "launchUrl": "https://www.crazygames.com/game/moto-x3m"
+    "launchUrl": "https://www.crazygames.com/game/moto-x3m",
+    "imageUrl": "/covers/test-moto-x3m.webp"
   },
   {
     "id": "test-2048",
@@ -17,7 +18,8 @@
       "Логика",
       "Головоломки"
     ],
-    "launchUrl": "https://www.crazygames.com/game/2048"
+    "launchUrl": "https://www.crazygames.com/game/2048",
+    "imageUrl": "/covers/test-2048.webp"
   },
   {
     "id": "test-basketball-stars-2019",
@@ -27,7 +29,8 @@
       "Спорт",
       "Аркады"
     ],
-    "launchUrl": "https://www.crazygames.com/game/basketball-stars-2019"
+    "launchUrl": "https://www.crazygames.com/game/basketball-stars-2019",
+    "imageUrl": "/covers/test-basketball-stars-2019.webp"
   },
   {
     "id": "test-bloons-tower-defense",
@@ -37,7 +40,8 @@
       "Стратегии",
       "Защита"
     ],
-    "launchUrl": "https://www.crazygames.com/game/bloons-tower-defense"
+    "launchUrl": "https://www.crazygames.com/game/bloons-tower-defense",
+    "imageUrl": "/covers/test-bloons-tower-defense.webp"
   },
   {
     "id": "test-fireboy-and-watergirl-the-forest-temple",
@@ -47,7 +51,8 @@
       "Платформеры",
       "Головоломки"
     ],
-    "launchUrl": "https://www.crazygames.com/game/fireboy-and-watergirl-the-forest-temple"
+    "launchUrl": "https://www.crazygames.com/game/fireboy-and-watergirl-the-forest-temple",
+    "imageUrl": "/covers/test-fireboy-and-watergirl-the-forest-temple.webp"
   },
   {
     "id": "test-drift-hunters",
@@ -57,7 +62,8 @@
       "Гонки",
       "Симуляторы"
     ],
-    "launchUrl": "https://www.crazygames.com/game/drift-hunters"
+    "launchUrl": "https://www.crazygames.com/game/drift-hunters",
+    "imageUrl": "/covers/test-drift-hunters.webp"
   },
   {
     "id": "test-mahjongg-solitaire",
@@ -67,7 +73,8 @@
       "Логика",
       "Настольные"
     ],
-    "launchUrl": "https://www.crazygames.com/game/mahjongg-solitaire"
+    "launchUrl": "https://www.crazygames.com/game/mahjongg-solitaire",
+    "imageUrl": "/covers/test-mahjongg-solitaire.webp"
   },
   {
     "id": "test-basket-random",
@@ -77,7 +84,8 @@
       "Спорт",
       "Аркады"
     ],
-    "launchUrl": "https://www.crazygames.com/game/basket-random"
+    "launchUrl": "https://www.crazygames.com/game/basket-random",
+    "imageUrl": "/covers/test-basket-random.webp"
   },
   {
     "id": "test-cursed-treasure-2",
@@ -87,7 +95,8 @@
       "Стратегии",
       "Защита"
     ],
-    "launchUrl": "https://www.crazygames.com/game/cursed-treasure-2"
+    "launchUrl": "https://www.crazygames.com/game/cursed-treasure-2",
+    "imageUrl": "/covers/test-cursed-treasure-2.webp"
   },
   {
     "id": "test-ovo",
@@ -97,7 +106,8 @@
       "Платформеры",
       "Аркады"
     ],
-    "launchUrl": "https://www.crazygames.com/game/ovo"
+    "launchUrl": "https://www.crazygames.com/game/ovo",
+    "imageUrl": "/covers/test-ovo.webp"
   },
   {
     "id": "test-moto-x3m-pool-party",
@@ -107,7 +117,8 @@
       "Гонки",
       "Спорт"
     ],
-    "launchUrl": "https://www.crazygames.com/game/moto-x3m-pool-party"
+    "launchUrl": "https://www.crazygames.com/game/moto-x3m-pool-party",
+    "imageUrl": "/covers/test-moto-x3m-pool-party.webp"
   },
   {
     "id": "test-solo",
@@ -117,7 +128,8 @@
       "Логика",
       "Головоломки"
     ],
-    "launchUrl": "https://www.chiark.greenend.org.uk/~sgtatham/puzzles/js/solo.html"
+    "launchUrl": "https://www.chiark.greenend.org.uk/~sgtatham/puzzles/js/solo.html",
+    "imageUrl": "/covers/test-solo.webp"
   },
   {
     "id": "test-soccer-random",
@@ -127,7 +139,8 @@
       "Спорт",
       "Аркады"
     ],
-    "launchUrl": "https://www.crazygames.com/game/soccer-random"
+    "launchUrl": "https://www.crazygames.com/game/soccer-random",
+    "imageUrl": "/covers/test-soccer-random.webp"
   },
   {
     "id": "test-bloons-tower-defense-4",
@@ -137,7 +150,8 @@
       "Стратегии",
       "Защита"
     ],
-    "launchUrl": "https://www.crazygames.com/game/bloons-tower-defense-4"
+    "launchUrl": "https://www.crazygames.com/game/bloons-tower-defense-4",
+    "imageUrl": "/covers/test-bloons-tower-defense-4.webp"
   },
   {
     "id": "test-papas-pizzeria",
@@ -147,7 +161,8 @@
       "Симуляторы",
       "Стратегии"
     ],
-    "launchUrl": "https://www.crazygames.com/game/papas-pizzeria"
+    "launchUrl": "https://www.crazygames.com/game/papas-pizzeria",
+    "imageUrl": "/covers/test-papas-pizzeria.webp"
   },
   {
     "id": "test-madalin-stunt-cars-2",
@@ -157,7 +172,8 @@
       "Гонки",
       "Симуляторы"
     ],
-    "launchUrl": "https://www.crazygames.com/game/madalin-stunt-cars-2"
+    "launchUrl": "https://www.crazygames.com/game/madalin-stunt-cars-2",
+    "imageUrl": "/covers/test-madalin-stunt-cars-2.webp"
   },
   {
     "id": "test-chess-free",
@@ -167,7 +183,8 @@
       "Стратегии",
       "Настольные"
     ],
-    "launchUrl": "https://www.crazygames.com/game/chess-free"
+    "launchUrl": "https://www.crazygames.com/game/chess-free",
+    "imageUrl": "/covers/test-chess-free.webp"
   },
   {
     "id": "test-basketbros",
@@ -177,7 +194,8 @@
       "Спорт",
       "Аркады"
     ],
-    "launchUrl": "https://www.crazygames.com/game/basketbros"
+    "launchUrl": "https://www.crazygames.com/game/basketbros",
+    "imageUrl": "/covers/test-basketbros.webp"
   },
   {
     "id": "test-cursed-treasure",
@@ -187,7 +205,8 @@
       "Стратегии",
       "Защита"
     ],
-    "launchUrl": "https://www.crazygames.com/game/cursed-treasure"
+    "launchUrl": "https://www.crazygames.com/game/cursed-treasure",
+    "imageUrl": "/covers/test-cursed-treasure.webp"
   },
   {
     "id": "test-doodle-jump",
@@ -197,7 +216,8 @@
       "Платформеры",
       "Аркады"
     ],
-    "launchUrl": "https://www.crazygames.com/game/doodle-jump"
+    "launchUrl": "https://www.crazygames.com/game/doodle-jump",
+    "imageUrl": "/covers/test-doodle-jump.webp"
   },
   {
     "id": "test-moto-x3m-spooky-land",
@@ -207,7 +227,8 @@
       "Гонки",
       "Спорт"
     ],
-    "launchUrl": "https://www.crazygames.com/game/moto-x3m-spooky-land"
+    "launchUrl": "https://www.crazygames.com/game/moto-x3m-spooky-land",
+    "imageUrl": "/covers/test-moto-x3m-spooky-land.webp"
   },
   {
     "id": "test-mines",
@@ -217,7 +238,8 @@
       "Логика",
       "Головоломки"
     ],
-    "launchUrl": "https://www.chiark.greenend.org.uk/~sgtatham/puzzles/js/mines.html"
+    "launchUrl": "https://www.chiark.greenend.org.uk/~sgtatham/puzzles/js/mines.html",
+    "imageUrl": "/covers/test-mines.webp"
   },
   {
     "id": "test-boxing-random",
@@ -227,7 +249,8 @@
       "Спорт",
       "Аркады"
     ],
-    "launchUrl": "https://www.crazygames.com/game/boxing-random"
+    "launchUrl": "https://www.crazygames.com/game/boxing-random",
+    "imageUrl": "/covers/test-boxing-random.webp"
   },
   {
     "id": "test-bloons-tower-defense-3",
@@ -237,7 +260,8 @@
       "Стратегии",
       "Защита"
     ],
-    "launchUrl": "https://www.crazygames.com/game/bloons-tower-defense-3"
+    "launchUrl": "https://www.crazygames.com/game/bloons-tower-defense-3",
+    "imageUrl": "/covers/test-bloons-tower-defense-3.webp"
   },
   {
     "id": "test-helix-jump",
@@ -247,7 +271,8 @@
       "Аркады",
       "Головоломки"
     ],
-    "launchUrl": "https://www.crazygames.com/game/helix-jump"
+    "launchUrl": "https://www.crazygames.com/game/helix-jump",
+    "imageUrl": "/covers/test-helix-jump.webp"
   },
   {
     "id": "test-drift-boss",
@@ -257,7 +282,8 @@
       "Гонки",
       "Аркады"
     ],
-    "launchUrl": "https://www.crazygames.com/game/drift-boss"
+    "launchUrl": "https://www.crazygames.com/game/drift-boss",
+    "imageUrl": "/covers/test-drift-boss.webp"
   },
   {
     "id": "test-pegs",
@@ -267,7 +293,8 @@
       "Логика",
       "Настольные"
     ],
-    "launchUrl": "https://www.chiark.greenend.org.uk/~sgtatham/puzzles/js/pegs.html"
+    "launchUrl": "https://www.chiark.greenend.org.uk/~sgtatham/puzzles/js/pegs.html",
+    "imageUrl": "/covers/test-pegs.webp"
   },
   {
     "id": "test-volley-random",
@@ -277,7 +304,8 @@
       "Спорт",
       "Аркады"
     ],
-    "launchUrl": "https://www.crazygames.com/game/volley-random"
+    "launchUrl": "https://www.crazygames.com/game/volley-random",
+    "imageUrl": "/covers/test-volley-random.webp"
   },
   {
     "id": "test-tower-defense",
@@ -287,7 +315,8 @@
       "Стратегии",
       "Защита"
     ],
-    "launchUrl": "https://www.crazygames.com/game/tower-defense"
+    "launchUrl": "https://www.crazygames.com/game/tower-defense",
+    "imageUrl": "/covers/test-tower-defense.webp"
   },
   {
     "id": "test-fireboy-and-watergirl-5-elements",
@@ -297,6 +326,7 @@
       "Платформеры",
       "Головоломки"
     ],
-    "launchUrl": "https://www.crazygames.com/game/fireboy-and-watergirl-5-elements"
+    "launchUrl": "https://www.crazygames.com/game/fireboy-and-watergirl-5-elements",
+    "imageUrl": "/covers/test-fireboy-and-watergirl-5-elements.webp"
   }
 ]

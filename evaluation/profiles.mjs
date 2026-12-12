@@ -9,7 +9,7 @@ function profile(name, preferredGenres, examples, positives) {
   return { name, preferredGenres, feedback, labels }
 }
 
-export const profiles = [
+export const originalProfiles = [
   profile('No preferences', [], [], [
     '2048', 'basket-random', 'solo', 'drift-boss', 'mines'
   ]),
@@ -22,3 +22,23 @@ export const profiles = [
     'moto-x3m-spooky-land', 'drift-boss'
   ])
 ]
+
+// Manual labels and selection rules are fixed in FIXTURES.md before scoring.
+export const additionalProfiles = [
+  profile('Tower defense', [], [['bloons-tower-defense', 1], ['ovo', -1]], [
+    'cursed-treasure-2', 'bloons-tower-defense-4', 'cursed-treasure',
+    'bloons-tower-defense-3', 'tower-defense'
+  ]),
+  profile('Sports without motors', ['Спорт'], [
+    ['basketball-stars-2019', 1], ['moto-x3m', -1]
+  ], [
+    'basket-random', 'soccer-random', 'basketbros', 'boxing-random', 'volley-random'
+  ]),
+  profile('Logic and drift', ['Логика', 'Гонки'], [
+    ['2048', 1], ['drift-hunters', 1], ['moto-x3m', -1]
+  ], [
+    'mahjongg-solitaire', 'solo', 'mines', 'drift-boss', 'pegs'
+  ])
+]
+
+export const profiles = [...originalProfiles, ...additionalProfiles]
