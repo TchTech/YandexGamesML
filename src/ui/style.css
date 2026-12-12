@@ -1,0 +1,47 @@
+.gamesml {
+  max-width: 650px;
+  margin: auto;
+  padding: 20px 10px;
+  color: #191930;
+  font: 17px/1.5 system-ui, sans-serif;
+  overflow-wrap: anywhere;
+}
+.gamesml header, .gamesml aside div {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+.gamesml section {
+  margin: 18px 0;
+  padding: clamp(16px, 4vw, 32px);
+  background: #f0efff;
+  border-radius: 24px;
+}
+.gamesml img {
+  display: block;
+  width: 100%;
+  max-height: 300px;
+  object-fit: contain;
+  border-radius: 15px;
+  margin-bottom: 18px;
+}
+.gamesml h1 { margin: 8px 0; line-height: 1.12; font-size: clamp(28px, 5vw, 42px) }
+.gamesml h2 { font-size: 20px }
+.gamesml small { color: #5635bc; font-weight: bold }
+.gamesml button, .gamesml a {
+  display: inline-block;
+  font: 600 16px/24px system-ui, sans-serif;
+  padding: 10px 16px;
+  margin: 4px 6px 4px 0;
+  cursor: pointer;
+  border: 1px solid #d8d5eb;
+  border-radius: 24px;
+  background: white;
+  color: inherit;
+  text-decoration: none;
+}
+.gamesml section div, .gamesml aside { margin-bottom: 20px }
+.gamesml .primary, .gamesml [aria-pressed=true] { background: #5635bc; color: white }
+.gamesml a { background: #ffda52; border-color: transparent; white-space: nowrap }
+.gamesml button:hover, .gamesml a:hover { border-color: #5635bc }
