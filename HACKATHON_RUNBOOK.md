@@ -18,7 +18,7 @@ Recommended architecture is a local TypeScript browser app with localStorage, a 
 - Catalog record: `id`, `title`, `description`, `genres`, `launchUrl`, optional `imageUrl`. Catalog array order defines the fixed baseline.
 - Ranking takes the catalog, preferred genres and signed feedback and returns sorted unseen games with deterministic ties and score components. The evaluator supplies the identical held-out candidate set to both rankers while allowing the personalised ranker to build its profile from separate feedback games.
 - Persist preferred genres, feedback and shown IDs in a versioned localStorage record. Record impression, feedback and launch-click events with a game ID and timestamp. Agree whether the current card resumes on reload, when an impression is recorded, and how full reset clears profile-scoped data. Use browser isolation or reset to reproduce clean profiles.
-- Coordinator owns the root scripts and lockfile. Agree on `npm ci`, `npm run dev`, `npm run check`, `npm run build` and `npm run evaluate` as the submission commands. Implement and verify them before listing them as working in the README.
+- Coordinator owns the root scripts and lockfile. Use `npm ci`, `npm run dev`, `npm run check`, `npm test`, `npm run build` and `npm run evaluate` as the submission commands. Implement and verify them before listing them as working in the README.
 
 ## Agent lifecycle
 
