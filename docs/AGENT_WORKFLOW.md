@@ -69,6 +69,16 @@ Report: branch/commit, changed paths, checks/results, evidence, open risks.
 
 ## Integration and freeze
 
+### Collaborator onboarding
+
+For a teammate with no prior chat context, create a bounded issue using
+[`agent-onboarding.md`](agent-onboarding.md). State the goal, owner,
+dependencies, allowed and excluded paths, timebox, commands, and acceptance
+evidence. The teammate starts from a clean checkout and reads the approved
+decision record. The agent reports branch, commit, paths, checks, evidence, and
+risks. The coordinator reviews the PR. Settled product decisions do not need
+to be re-approved for each task.
+
 The coordinator integrates only after checking scope, diff, and worker
 evidence. Run these gates on the integration branch:
 
