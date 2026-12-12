@@ -109,6 +109,64 @@ async function replay(genre, expected) {
   await page.close()
 }
 
+async function sharedProfile() {
+  const context = await browser.newContext({ locale: "ru-RU", reducedMotion: "reduce" })
+  context.setDefaultTimeout(6000)
+  context.on("weberror", e => errors.push(e.error().message))
+  const page = await context.newPage()
+  await page.goto(url)
+  await page.locator(".chooser .subtle").press("Enter")
+  const other = await context.newPage()
+  await other.goto(url)
+  await other.locator(".why").click()
+  await other.getByRole("dialog").waitFor()
+
+  // Held Enter reaches the newly focused vote button on the next card.
+  await page.locator(".like").focus()
+  for (let i = 0; i < 3; i++) await page.keyboard.down("Enter")
+  await page.keyboard.up("Enter")
+  await other.getByRole("dialog").waitFor({ state: "hidden" })
+  await other.locator(".saved-item").waitFor()
+  const profile = await page.evaluate(() => JSON.parse(localStorage.getItem("gamesml.profile.v1")))
+  assert.deepEqual(profile.feedback.map(f => f.gameId), [catalog[0].id])
+  assert.equal(profile.shownIds.length, 2)
+  assert.equal(await other.locator("[data-game]").getAttribute("data-game"), profile.currentId)
+
+  await page.locator(".change").click()
+  await other.locator(".reset-link").click()
+  await other.locator("dialog .danger").click()
+  await page.locator(".welcome").waitFor()
+  assert.equal(await page.getByRole("dialog").count(), 0)
+  assert.equal(await page.evaluate(() => localStorage.getItem("gamesml.profile.v1")), null)
+  await context.close()
+  console.log("Held Enter, shared progress and reset across tabs OK")
+}
+
+async function quotaFailure() {
+  const page = await open()
+  await page.goto(url)
+  await page.locator(".chooser .subtle").click()
+  await page.evaluate(() => {
+    localStorage.setItem("other", "keep")
+    Storage.prototype.setItem = () => { throw new DOMException("Full", "QuotaExceededError") }
+  })
+  await page.keyboard.press("ArrowRight")
+  await page.locator(".storage-warning").waitFor()
+  assert.equal(await page.locator(".saved-item strong").innerText(), catalog[0].title)
+  await page.keyboard.press("ArrowLeft")
+  assert.equal(await page.locator(".progress").innerText(), "3 из " + catalog.length)
+
+  // Reset must still remove the last persisted snapshot after writes fail.
+  await page.locator(".reset-link").click()
+  await page.locator("dialog .danger").click()
+  await page.reload()
+  await page.locator(".welcome").waitFor()
+  assert.equal(await page.evaluate(() => localStorage.getItem("gamesml.profile.v1")), null)
+  assert.equal(await page.evaluate(() => localStorage.getItem("other")), "keep")
+  await page.close()
+  console.log("Quota failure, in-memory feedback and reset after reload OK")
+}
+
 async function themes() {
   const page = await open()
   const scheme = () => page.evaluate(() => getComputedStyle(document.documentElement).colorScheme)
@@ -246,6 +304,8 @@ try {
   browser = await chromium.launch(executablePath ? { executablePath } : { channel: "chrome" })
   console.log(executablePath || "Chrome", browser.version(), online ? "Real destinations" : "Offline navigation stubs")
   for (const args of cases) await replay(...args)
+  await sharedProfile()
+  await quotaFailure()
   await themes()
   for (const width of [320, 360, 390, 768]) await smallScreen(width)
   const page = await open()
