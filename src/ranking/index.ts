@@ -75,6 +75,8 @@ export function rankGames(
   // A cold start needs genre overlap only. Keep the text features out of this path.
   const byId = profile.feedback.length ? textFeatures(catalog) : undefined
   const history = profile.feedback.flatMap(({ gameId, value }) => {
+    // A vote implies a prior impression even when seenIds is omitted.
+    seen.add(gameId)
     const item = byId?.get(gameId)
     return item ? [{ item, value }] : []
   })
