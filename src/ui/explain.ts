@@ -4,16 +4,27 @@ import { el, icon, dialog } from "./elements.ts"
 
 type Session<T extends Card> = ReturnType<typeof session<T>>
 
+// The active card is already logged as shown. Include it in both orders.
+export function orderComparison<T extends Card>(games: T[], rank: Rank<T>, state: Session<T>) {
+  const current = state.current
+  if (!current) return
+  const seen = state.previousIds
+  const candidates = games.filter(game => !seen.includes(game.id))
+  const profile = { ...fresh(), preferredGenres: state.genres, feedback: state.feedback }
+  const baseline = candidates.findIndex(game => game.id === current.id) + 1
+  const personal = rank(games, profile, seen).findIndex(row => row.game.id === current.id) + 1
+  if (!baseline || !personal) return
+  return { baseline, personal, total: candidates.length }
+}
+
 // Keep the candidate set fixed. Only remove the latest vote, never the game exclusion.
 export function positionChange<T extends Card>(games: T[], rank: Rank<T>, state: Session<T>) {
   const vote = state.feedback.at(-1)
   const current = state.current
   const last = state.events.filter(event => event.type !== "launch").at(-2)
   if (!vote || last?.type !== "feedback" || !current) return
-  const seen = state.events.filter(e => e.type === "impression" && e.gameId !== current.id)
-    .map(e => e.gameId)
   const profile = { ...fresh(), preferredGenres: state.genres, feedback: state.feedback.slice(0, -1) }
-  const before = rank(games, profile, seen).findIndex(r => r.game.id === current.id)
+  const before = rank(games, profile, state.previousIds).findIndex(r => r.game.id === current.id)
   const rated = state.gameById(vote.gameId)
   if (before < 0 || !rated) return
   return { before: before + 1, rated, value: vote.value }
@@ -32,8 +43,12 @@ export function explain<T extends Card>(games: T[], rank: Rank<T>, state: Sessio
       ? "Среди оставшихся игр нет совпадений с выбранными жанрами. Показываем первую по порядку каталога."
       : "Пока нет предпочтений и оценок, поэтому игры идут по порядку каталога. Первый ответ поможет настроить подборку."))
   }
+  const order = orderComparison(games, rank, state)
+  if (order && (state.feedback.length || state.genres.length)) {
+    body.append(el("p", "", `В порядке каталога игра занимает ${order.baseline}-е место из ${order.total}. В вашей подборке — ${order.personal}-е из ${order.total}.`))
+  }
   const change = positionChange(games, rank, state)
-  if (change) {
+  if (change && order?.personal === 1) {
     const { before, rated, value } = change
     const overlap = game.genres.filter(g => rated.genres.includes(g))
     const after = before === 1 ? "игра осталась на первом месте." :

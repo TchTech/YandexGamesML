@@ -43,6 +43,7 @@ export function session<T extends Card>(games: T[], rank: Rank<T>, storage: Stor
     get persistent() { return store.persistent },
     get genres() { return profile.preferredGenres },
     get shownCount() { return profile.shownIds.length },
+    get previousIds() { return profile.shownIds.filter(id => id !== recommendation?.game.id) },
     get feedback() { return profile.feedback },
     get events() { return profile.events },
     gameById(id: string) { return byId.get(id) },
