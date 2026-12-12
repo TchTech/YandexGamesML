@@ -66,8 +66,12 @@ export function profileStore(storage: Storage | null) {
       // Deletion can still work after a quota failure.
       try {
         storage?.removeItem(PROFILE_KEY)
+        // Clearing the old snapshot may have freed enough room for a fresh one.
+        persistent = storage !== null
+        return true
       } catch {
         persistent = false
+        return false
       }
     },
   }

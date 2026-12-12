@@ -224,3 +224,26 @@ for (const initialVote of [1, -1]) {
     assert.equal(sequences.size, 3)
   })
 }
+
+test("reset recovers persistence after quota failure and reports a blocked deletion", () => {
+  const store = memory()
+  const state = session(games, rank, store)
+  state.choose([])
+  const { setItem, removeItem } = store
+  store.setItem = () => { throw Error("Quota exceeded") }
+  state.vote(1)
+  assert.equal(state.persistent, false)
+  store.removeItem = () => { throw Error("Blocked") }
+  assert.equal(state.reset(), false)
+  assert.equal(state.persistent, false)
+  assert.equal(load(store).currentId, "a")
+  store.removeItem = removeItem
+  store.setItem = setItem
+  assert.equal(state.reset(), true)
+  state.choose(["Спорт"])
+  assert.equal(state.persistent, true)
+  const restored = session(games, rank, store)
+  assert.equal(restored.current.id, "d")
+  assert.equal(restored.events.length, 1)
+  assert.deepEqual(restored.feedback, [])
+})
