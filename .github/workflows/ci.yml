@@ -36,3 +36,6 @@ jobs:
 
       - name: Evaluate ranking
         run: npm run evaluate
+
+      - name: Replay jury scenarios in Chrome
+        run: npm run replay

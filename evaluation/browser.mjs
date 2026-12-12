@@ -50,7 +50,9 @@ async function replay(genre, expected) {
     await page.locator("." + vote).click()
     if (genre === "Головоломки" && i === 0) {
       await page.locator(".why").click()
-      assert.match(await page.locator(".explanation").innerText(), /с 3-го места на первое/)
+      const explanation = await page.locator(".explanation").innerText()
+      assert.match(explanation, /21-е место из 29.*1-е из 29/)
+      assert.match(explanation, /с 3-го места на первое/)
       assert.equal(await page.locator(".scores b").last().innerText(), "1,291")
       await page.keyboard.press("Escape")
     }
@@ -300,7 +302,7 @@ try {
   await sharedProfile()
   await quotaFailure()
   await themes()
-  for (const width of [320, 360, 390, 768]) await smallScreen(width)
+  for (const width of [280, 320, 360, 390, 768]) await smallScreen(width)
   const page = await open()
   await page.goto(url)
   const covers = await page.evaluate(async urls => Promise.all(urls.map(async src => {
