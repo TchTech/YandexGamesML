@@ -75,10 +75,10 @@ export function session<T extends Card>(games: T[], rank: Rank<T>, storage: Stor
       store.save(profile)
     },
     reset() {
-      store.reset()
       profile = fresh()
       recommendation = undefined
       onboarding = true
+      return store.reset()
     },
   }
 }

@@ -39,7 +39,8 @@ export function mountApp<T extends Card>(
   const order = Object.keys(symbols)
   const genres = [...new Set(games.flatMap(g => g.genres))]
     .sort((a,b) => order.indexOf(a) - order.indexOf(b))
-  const alert = el("div", "storage-warning", "Память браузера недоступна. После обновления страницы изменения могут потеряться.")
+  const memoryWarning = "Память браузера недоступна. После обновления страницы изменения могут потеряться."
+  const alert = el("div", "storage-warning", memoryWarning)
   alert.setAttribute("role", "status")
   const live = el("div", "sr")
   live.setAttribute("role", "status")
@@ -90,7 +91,8 @@ export function mountApp<T extends Card>(
     actions.append(button("Отмена", "subtle", () => box.close()),
       button("Сбросить всё", "danger", () => {
         box.close()
-        state.reset()
+        alert.textContent = state.reset() ? memoryWarning :
+          "Не удалось удалить данные из браузера. После обновления прежний профиль может вернуться."
         live.textContent = ""
         render(true)
       }))
@@ -257,6 +259,7 @@ export function mountApp<T extends Card>(
     if (!state.persistent && e.newValue !== null) return
     // Read the latest snapshot. Queued storage events may already be out of date.
     state = session(games, rank, local)
+    alert.textContent = memoryWarning
     document.querySelector<HTMLDialogElement>("dialog[open]")?.close()
     render()
     live.textContent = state.onboarding ? "Профиль сброшен в другой вкладке." : "Профиль обновлён в другой вкладке."
