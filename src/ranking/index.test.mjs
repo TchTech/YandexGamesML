@@ -45,6 +45,19 @@ test('seen games are excluded even at exhaustion', () => {
   assert.deepEqual(rankGames(games, empty, games.map(game => game.id)), [])
 })
 
+test('feedback excludes rated games even with missing or partial impression history', () => {
+  const profile = {
+    preferredGenres: ['Головоломки'],
+    feedback: [{ gameId: 'test-2048', value: 1 }, { gameId: 'test-basket-random', value: -1 }],
+  }
+  const ranked = rankGames(catalog, profile)
+  assert.equal(ranked[0].game.id, 'test-mines')
+  assert.deepEqual(ranked, rankGames(catalog, profile, ['test-2048', 'test-basket-random']))
+  const skipped = ['test-mines']
+  assert.deepEqual(rankGames(catalog, profile, skipped), ranked.slice(1))
+  assert.deepEqual(skipped, ['test-mines'])
+})
+
 for (const value of [1, -1]) {
   test(`feedback ${value} from a seen game changes both components`, () => {
     const feedback = [{ gameId: 'seed', value }]
