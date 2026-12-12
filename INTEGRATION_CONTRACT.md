@@ -40,6 +40,7 @@ Persist one versioned profile under one documented localStorage key:
   preferredGenres: string[],
   feedback: Array<{ gameId: string; value: 1 | -1; timestamp: string }>,
   shownIds: string[],
+  currentId?: string | null,
   events: Array<{
     type: "impression" | "feedback" | "launch";
     gameId: string;
@@ -50,8 +51,17 @@ Persist one versioned profile under one documented localStorage key:
 
 The saved list is derived from positive feedback. Record an impression once
 when a card is first shown, and record feedback and outbound launch clicks with
-the game ID and ISO timestamp. Reload resumes from the first unseen ranked
-game; full reset clears this profile key and starts a clean profile.
+the game ID and ISO timestamp. Reload restores the unanswered card without a new
+impression. The optional currentId records that card, or null on exhaustion.
+For older v1 records, only the last shown ID without an answer can resume.
+Changing genres advances to the next unseen card, preserving history. Applying
+unchanged genres keeps the same card. Reset removes the key and starts clean.
+If storage is unavailable, the UI warns the player and uses memory for the page.
+
+The optional moderated study at evaluation/study.html uses an isolated
+in-memory session for each participant and the same controls for both orders.
+Its measurements stay in the tab until exported or discarded. The player
+entry point never imports the study, evaluator or labels.
 
 ## Ownership and acceptance boundary
 

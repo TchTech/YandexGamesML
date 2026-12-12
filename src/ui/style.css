@@ -1,47 +1,273 @@
-.gamesml {
-  max-width: 650px;
-  margin: auto;
-  padding: 20px 10px;
-  color: #191930;
-  font: 17px/1.5 system-ui, sans-serif;
-  overflow-wrap: anywhere;
+* { box-sizing: border-box }
+:root {
+  font: 16px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif;
+  color-scheme: light dark;
+  --ink: light-dark(#1a192b, #f3f2ff);
+  --muted: light-dark(#656477, #b9b8cb);
+  --secondary: light-dark(#555368, #d2d0e2);
+  --purple: light-dark(#6344e6, #ac9aff);
+  --primary: #6344e6;
+  --deep: light-dark(#5131cc, #c2b5ff);
+  --line: light-dark(#eae9f1, #37374a);
+  --surface: light-dark(#fff, #202031);
+  --control: light-dark(#f2f2f7, #333348);
+  --soft: light-dark(#f1eeff, #393257);
+  --hover: light-dark(#e9e6fa, #494063);
+  color: var(--ink);
+  background: light-dark(#f6f6fb, #141420);
+  font-synthesis: none;
 }
-.gamesml header, .gamesml aside div {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 10px;
-}
-.gamesml section {
-  margin: 18px 0;
-  padding: clamp(16px, 4vw, 32px);
-  background: #f0efff;
-  border-radius: 24px;
-}
-.gamesml img {
-  display: block;
-  width: 100%;
-  max-height: 300px;
-  object-fit: contain;
-  border-radius: 15px;
-  margin-bottom: 18px;
-}
-.gamesml h1 { margin: 8px 0; line-height: 1.12; font-size: clamp(28px, 5vw, 42px) }
-.gamesml h2 { font-size: 20px }
-.gamesml small { color: #5635bc; font-weight: bold }
-.gamesml button, .gamesml a {
-  display: inline-block;
-  font: 600 16px/24px system-ui, sans-serif;
-  padding: 10px 16px;
-  margin: 4px 6px 4px 0;
-  cursor: pointer;
-  border: 1px solid #d8d5eb;
-  border-radius: 24px;
-  background: white;
+body, h1, h2, h3, p { margin: 0 }
+body { min-width: 280px }
+button, a {
+  font: inherit;
+  font-weight: 600;
   color: inherit;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  min-height: 44px;
+  padding: 0;
+  cursor: pointer;
   text-decoration: none;
+  border: none;
+  background: transparent;
+  border-radius: 14px;
+  transition: background-color .16s, color .16s, transform .16s, box-shadow .16s;
+  touch-action: manipulation;
 }
-.gamesml section div, .gamesml aside { margin-bottom: 20px }
-.gamesml .primary, .gamesml [aria-pressed=true] { background: #5635bc; color: white }
-.gamesml a { background: #ffda52; border-color: transparent; white-space: nowrap }
-.gamesml button:hover, .gamesml a:hover { border-color: #5635bc }
+button:active, a:active { transform: scale(.97) }
+:focus-visible { outline: 3px solid light-dark(#3924a0, #e1ccff); outline-offset: 3px }
+h1:focus { outline: none }
+.icon { width: 20px; height: 20px; flex: none }
+h1, h2, h3 { line-height: 1.12; letter-spacing: -.035em; overflow-wrap: anywhere }
+h1 { font-size: clamp(26px, 3vw, 36px); font-weight: 780 }
+h2 { display: flex; align-items: center; gap: 9px; font-size: 21px }
+h3 { font-size: 18px }
+h2 .icon { color: var(--purple); width: 23px; height: 23px }
+.muted, small { color: var(--muted) }
+.note { font-size: 14px }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%) }
+.row, .tools, .brand, .actions, .controls, .genres, .tags { display: flex; align-items: center }
+.row { justify-content: space-between; gap: 10px }
+#app { width: min(1120px, 92%); margin: 0 auto; padding-bottom: 32px }
+header { height: clamp(76px, 11vh, 108px) }
+.brand { font-size: 26px; font-weight: 830; letter-spacing: -1.1px; gap: 8px }
+.mark { width: 43px; height: 43px }
+.tools { gap: 12px }
+.text { font-size: 14px; color: var(--deep); gap: 6px; border-radius: 6px }
+.text .icon { width: 17px; height: 17px }
+.help { font-size: 15px; color: var(--secondary); gap: 8px }
+.help .icon { width: 21px; height: 21px }
+.quick { display: none; min-width: 58px; background: var(--surface); color: var(--deep); gap: 5px }
+.icon-button { width: 44px; height: 44px; flex: none; background: var(--control); border-radius: 50% }
+.theme { background: var(--surface); color: var(--deep); border: 1px solid var(--line) }
+.primary, .danger, .subtle, .vote { min-height: 54px; padding: 10px 24px }
+.primary { color: white; background: var(--primary); box-shadow: 0 5px 12px #5031bb22 }
+.danger { background: #b51a40; color: white }
+.subtle { color: var(--secondary); background: var(--control) }
+.panel, dialog {
+  background: var(--surface);
+  border-radius: 26px;
+  box-shadow: 0 8px 36px #27205008, 0 2px 6px #27205005;
+  border: 1px solid var(--line);
+}
+.storage-warning { margin-bottom: 14px; color: light-dark(#8d4000, #ffdca8); background: light-dark(#fff1d2, #49341d); padding: 12px; border-radius: 14px }
+
+/* Genre picker */
+.welcome {
+  display: grid;
+  grid-template-columns: 55% 45%;
+  padding: 14px;
+  margin-top: clamp(8px, (100vh - 780px) * .32, 96px);
+  border-radius: 34px;
+}
+.welcome .chooser { align-self: center; padding: clamp(32px, 4vw, 60px) clamp(24px, 3.8vw, 58px) }
+.welcome-title { font-size: clamp(40px, 4.65vw, 61px); font-weight: 820; letter-spacing: -.044em; line-height: 1.035 }
+.welcome-title span { display: block; color: var(--purple) }
+.subtitle { color: var(--muted); font-size: 18px; max-width: 420px; margin-top: 20px; line-height: 1.5 }
+.genres { flex-wrap: wrap; gap: 11px 9px; margin: 30px 0 34px }
+.genre {
+  min-height: 48px; padding: 0 17px; border: 1px solid light-dark(#dfdee8, #50506a);
+  border-radius: 40px; font-size: 16px; font-weight: 560; letter-spacing: -.01em;
+}
+.emoji { font-size: 21px; line-height: 1; width: 21px; display: grid; place-items: center }
+.genre[aria-pressed=true] {
+  border-color: var(--purple);
+  box-shadow: inset 0 0 0 1px var(--purple);
+  color: var(--deep);
+  background: var(--soft);
+}
+.genre[aria-pressed=true] .emoji { font-size: 0 }
+.genre[aria-pressed=true] .emoji::after { content: "✓"; font-size: 16px; font-weight: 800; display: grid; place-items: center; background: var(--primary); color: white; border-radius: 50%; width: 21px; height: 21px }
+.actions { gap: 12px }
+.actions .primary { gap: 16px; padding-inline: 28px }
+.welcome-art { position: relative; overflow: hidden; border-radius: 23px; background: #b7a4fd }
+.mascot { width: 100%; height: 100%; position: absolute; object-fit: cover; object-position: center 43% }
+
+/* One recommendation and the persistent side rail */
+.feed { display: grid; grid-template-columns: minmax(0, 1fr) clamp(328px, 32%, 368px); gap: 24px; align-items: start; margin-top: 8px }
+.card { padding: 12px }
+.cover {
+  width: 100%; border-radius: 17px; aspect-ratio: 16/9; overflow: hidden; position: relative;
+  user-select: none; touch-action: pan-y pinch-zoom;
+  background: var(--soft) url('/mark.svg') no-repeat center / 15%;
+}
+.cover:has(.artwork) { background: var(--soft) }
+.artwork { width: 100%; height: 100%; display: block; object-fit: cover; animation: appear .18s ease-out }
+@keyframes appear { from { opacity: .6 } to { opacity: 1 } }
+.progress { position: absolute; top: 16px; left: 16px; display: flex; align-items: center; gap: 6px; color: white; background: #17142bd9; border-radius: 22px; font-size: 14px; font-weight: 650; padding: 7px 13px }
+.progress .icon { width: 17px; height: 17px }
+.info { padding: 10px 14px 14px }
+.metadata { margin-bottom: 6px; flex-wrap: wrap }
+.tags { gap: 6px; flex-wrap: wrap }
+.tags span, .count { background: var(--soft); color: var(--deep); border-radius: 18px; font-weight: 600; font-size: 13px; padding: 5px 11px }
+.description { font-size: 17px; color: var(--secondary); margin: 9px 0 24px }
+.controls { gap: 12px }
+.controls > * { flex: 1; padding-inline: 6px }
+.controls .launch { flex-grow: 1.25; font-size: 17px }
+.out { width: 15px; height: 15px }
+.like { background: light-dark(#ffedf1, #52253d); color: light-dark(#b7184c, #ffa1c1) }
+.like .heart { fill: currentColor }
+.dislike { background: var(--control); color: var(--secondary) }
+aside { min-width: 0; display: grid; gap: 16px }
+aside .panel { padding: 22px; border-radius: 22px }
+.interests .row { margin-top: -10px }
+.interests .tags { margin: 5px 0 14px }
+aside p { font-size: 15px; margin-top: 12px }
+.change { font-size: 13px }
+.bar { display: grid; grid-template-columns: 110px auto 30px; gap: 10px; align-items: center; margin: 9px 0; font-size: 14px }
+.rail { background: var(--control); border-radius: 8px }
+.rail div { height: 7px; background: light-dark(#785bf1, #a28afb); border-radius: 8px }
+.negative .rail div { background: #ed8a60 }
+.bar b { text-align: right }
+.count { padding: 3px 9px; font-size: 14px; margin-left: auto }
+.saves h2 .heart { color: light-dark(#e43671, #ff74a4) }
+.list { max-height: 320px; overflow: auto; margin: 12px -4px -6px; padding: 3px 4px }
+.list:empty { display: none }
+.saved-item { display: flex; align-items: center; gap: 12px; padding: 8px 0 }
+.saved-item strong { font-size: 15px; line-height: 1.25; overflow-wrap: anywhere }
+.thumbnail { width: 68px; height: 49px; object-fit: cover; border-radius: 10px }
+.mini { margin-left: auto; background: var(--soft); color: var(--deep) }
+.mini .icon { width: 17px }
+.reset-link { color: var(--muted); justify-self: center }
+.finished { text-align: center; padding: 55px 20px }
+.avatar { width: 140px; height: 140px; object-fit: cover; object-position: 50% 20%; border-radius: 50%; margin-bottom: 22px }
+.finished p { margin: 14px 0 26px }
+
+/* Dialogs */
+dialog { width: min(510px, 95vw); max-height: 90dvh; padding: 26px; color: var(--ink); overscroll-behavior: contain }
+dialog::backdrop { background: #20194070; backdrop-filter: blur(4px) }
+dialog > .row { margin-bottom: 16px }
+dialog h2 { font-size: 24px }
+dialog h3 { margin: 18px 0 6px }
+dialog p + p { margin-top: 12px }
+dialog .actions { margin-top: 24px }
+dialog .genres { margin: 22px 0 }
+dialog .genre { font-size: 15px; padding: 0 12px }
+.tips p, .explanation p { color: var(--secondary) }
+.tips .note { margin-top: 24px }
+.scores { padding: 14px 18px; border-radius: 16px; background: light-dark(#f6f5fd, #2c2b40); margin: 16px 0; font-variant-numeric: tabular-nums }
+.scores .row { margin: 6px 0 }
+.scores .row:last-child { padding-top: 10px; border-top: 1px solid light-dark(#dedbe9, #57556d); font-weight: 700; color: var(--deep) }
+
+@media (hover: hover) {
+  .text:hover { color: var(--deep); text-decoration: underline }
+  .genre:hover, .icon-button:hover, .dislike:hover, .subtle:hover { background: var(--hover); color: var(--deep) }
+  .primary:hover { background: #5131cc }
+  .like:hover { background: light-dark(#ffdae4, #69304c) }
+  .danger:hover { background: #971236 }
+}
+@media (min-width: 901px) and (max-height: 780px) {
+  .welcome .chooser { padding-block: 26px }
+  .welcome-title { font-size: 52px }
+  .welcome-art { min-height: 490px }
+  .genres { margin: 22px 0 26px }
+  .welcome .genre { min-height: 45px }
+  .cover { max-height: max(210px, 100dvh - 360px) }
+  .description { margin-bottom: 16px }
+}
+@media (min-width: 901px) and (max-width: 1090px) {
+  .welcome { grid-template-columns: 57% 43% }
+  .welcome .chooser { padding-inline: 22px }
+  .genre { font-size: 15px; padding-inline: 12px }
+  .feed { gap: 16px }
+  aside .panel { padding: 17px }
+}
+@media (max-width: 900px) {
+  #app { width: min(94%, 680px) }
+  .feed, .welcome { grid-template-columns: 100%; margin-top: 0; gap: 16px }
+  .welcome-art { grid-row: 1; height: 200px }
+  .mascot { object-position: center; left: 0; top: 0 }
+  .welcome .chooser { padding: 10px 18px 24px }
+  .welcome-title span { display: inline }
+  .subtitle { margin-top: 10px; max-width: unset; font-size: 16px }
+  .genres { margin: 20px 0 24px }
+  .quick { display: flex }
+  aside { gap: 12px }
+  .list { max-height: none }
+}
+@media (max-width: 590px) {
+  #app { width: 100%; padding: 0 12px 20px }
+  header { height: 66px; padding-inline: 4px }
+  .brand { font-size: 21px; gap: 6px }
+  .mark { width: 35px; height: 35px }
+  .tools { gap: 5px }
+  .help { width: 44px }
+  .help .icon { width: 23px; height: 23px }
+  .help span { display: none }
+  .welcome { padding: 8px; border-radius: 23px; gap: 14px }
+  .welcome-art { border-radius: 16px; height: clamp(124px, 20svh, 190px) }
+  .welcome .chooser { padding: 4px 9px 13px }
+  .welcome-title { font-size: clamp(30px, 8.5vw, 40px) }
+  .subtitle { font-size: 15px; line-height: 1.4 }
+  .genres { gap: 8px 6px; margin: 17px 0 22px }
+  .genre, dialog .genre { min-height: 44px; padding: 0 12px; font-size: 14px; gap: 7px }
+  .emoji { font-size: 18px; width: 18px }
+  .genre[aria-pressed=true] .emoji::after { width: 18px; height: 18px; font-size: 14px }
+  .actions { gap: 8px; flex-wrap: wrap }
+  .actions > button, .actions .primary { font-size: 14px; min-height: 48px; padding: 8px 12px; gap: 6px; flex: auto }
+  .actions .icon { width: 17px }
+  .card { padding: 8px; border-radius: 22px }
+  .cover { border-radius: 15px }
+  .info { padding: 6px 5px 7px }
+  .metadata { gap: 0 6px }
+  .why { font-size: 13px; gap: 4px }
+  .progress { top: 10px; left: 10px; font-size: 12px; padding: 5px 10px }
+  .tags { gap: 4px }
+  .tags span { font-size: 12px; padding: 5px 9px }
+  .description { font-size: 15px; margin: 9px 0 18px }
+  .controls { gap: 6px }
+  .controls > *, .controls .launch { flex: 1; font-size: 14px; flex-direction: column; min-height: 64px; gap: 3px; padding: 6px 0 }
+  .controls .out { display: none }
+  .feed { gap: 12px }
+  h2 { font-size: 19px }
+  aside .panel { padding: 17px; border-radius: 18px }
+  dialog { padding: 17px; border-radius: 22px }
+  dialog h2 { font-size: 21px }
+  .scores { font-size: 14px; padding: 10px 14px }
+}
+@media (max-width: 370px) {
+  .tools { gap: 1px }
+  .quick { min-width: 46px; gap: 3px }
+  .brand { font-size: 19px }
+  .welcome .chooser { padding-inline: 5px }
+  .genre, dialog .genre { padding: 0 8px; gap: 4px; font-size: 13px }
+  .actions > button, .actions .primary { padding: 6px; font-size: 13px }
+  .change .icon { display: none }
+  .interests .row { flex-wrap: wrap }
+  .interests .row, .metadata { row-gap: 0 }
+  .bar { grid-template-columns: 105px auto 26px }
+  .controls > * { font-size: 13px }
+}
+@media (max-width: 590px) and (max-height: 700px) {
+  .welcome-art { height: 100px }
+  .welcome { gap: 8px }
+  .welcome .genres { margin: 11px 0 14px; row-gap: 5px }
+  .subtitle { margin-top: 6px }
+  header { height: 58px }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; animation: none !important; transform: none !important }
+}

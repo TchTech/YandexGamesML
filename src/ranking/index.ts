@@ -72,22 +72,26 @@ export function rankGames(
 ): RankedGame[] {
   const preferred = new Set(profile.preferredGenres)
   const seen = new Set(seenIds)
-  const byId = textFeatures(catalog)
+  // A cold start needs genre overlap only. Keep the text features out of this path.
+  const byId = profile.feedback.length ? textFeatures(catalog) : undefined
   const history = profile.feedback.flatMap(({ gameId, value }) => {
-    const item = byId.get(gameId)
+    const item = byId?.get(gameId)
     return item ? [{ item, value }] : []
   })
 
   const ranked: RankedGame[] = []
   for (const game of catalog) {
     if (seen.has(game.id)) continue
-    const { genres, words } = byId.get(game.id)!
+    const features = byId?.get(game.id)
+    const genres = features?.genres ?? new Set(game.genres)
     let feedbackGenre = 0
     let content = 0
     // Mean signed similarity keeps the feedback scale independent of history size.
-    for (const { item, value } of history) {
-      feedbackGenre += value * jaccard(genres, item.genres) / history.length
-      content += value * cosine(words, item.words) / history.length
+    if (features) {
+      for (const { item, value } of history) {
+        feedbackGenre += value * jaccard(genres, item.genres) / history.length
+        content += value * cosine(features.words, item.words) / history.length
+      }
     }
     const components = {
       preference: weights.preference * jaccard(genres, preferred),
