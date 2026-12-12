@@ -2,6 +2,7 @@
 import assert from "node:assert/strict"
 import { chromium } from "playwright-core"
 import { preview, createServer } from "vite"
+import { existsSync } from "node:fs"
 import { readFile } from "node:fs/promises"
 import catalog from "../data/catalog.json" with { type: "json" }
 
@@ -240,8 +241,10 @@ async function study() {
 }
 
 try {
-  browser = await chromium.launch({ channel: "chrome", headless: true })
-  console.log("Chrome", browser.version(), online ? "Real destinations" : "Offline navigation stubs")
+  const executablePath = process.env.CHROME_PATH || (process.platform === "linux" &&
+    ["/opt/google/chrome/chrome", "/usr/bin/chromium", "/usr/bin/chromium-browser"].find(existsSync))
+  browser = await chromium.launch(executablePath ? { executablePath } : { channel: "chrome" })
+  console.log(executablePath || "Chrome", browser.version(), online ? "Real destinations" : "Offline navigation stubs")
   for (const args of cases) await replay(...args)
   await themes()
   for (const width of [320, 360, 390, 768]) await smallScreen(width)

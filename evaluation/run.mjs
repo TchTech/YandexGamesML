@@ -66,5 +66,5 @@ if (process.argv.includes('--json')) {
     console.log(`${label}  ·  место ${row.position}  ·  ${fixed(row.score)} = ${fixed(preference)} + ${fixed(feedbackGenre)} + ${fixed(content)}`)
     console.log('  ' + row.top.map(id => titles.get(id)).join(' → '))
   }
-  console.log('\nВсе топ-5 и точные значения · npm run --silent evaluate -- --json')
+  console.log('\nПолные выдачи, топ-5 и точные значения · npm run --silent evaluate -- --json')
 }

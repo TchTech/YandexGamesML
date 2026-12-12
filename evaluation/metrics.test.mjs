@@ -92,8 +92,13 @@ test('CLI reports honest means, timings and a matched before/after trace', () =>
   for (const [i, row] of rows.entries()) {
     assert(row.p95Ms >= row.ms && row.ms >= 0)
     assert.equal(row.candidates, profiles[i].labels.size)
+    const heldOut = [...profiles[i].labels.keys()]
+    assert.deepEqual(row.orders.baseline, heldOut)
     for (const key of variants) {
+      const order = row.orders[key]
+      assert.deepEqual([...order].sort(), [...heldOut].sort())
       const top = row[key + 'Top']
+      assert.deepEqual(top, order.slice(0, 5))
       assert.equal(top.length, 5)
       assert(top.every(id => profiles[i].labels.has(id)))
       assert.equal(row[key], precision5(top, profiles[i].labels))
