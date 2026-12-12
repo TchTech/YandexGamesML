@@ -9,8 +9,10 @@ const { preferredGenres, feedback } = profiles[1]
 function trace(entries) {
   const seen = feedback.map(f => f.gameId)
   const ranked = rankGames(catalog, { preferredGenres, feedback: entries }, seen)
-  const index = ranked.findIndex(r => r.game.id === 'test-sudoku')
-  const { game, ...details } = ranked[index]
+  const index = ranked.findIndex(r => r.game.id === 'test-mines')
+  const entry = ranked[index]
+  if (!entry) throw new Error('Trace game is missing from the ranked catalog')
+  const { game, ...details } = entry
   return { id: game.id, position: index + 1, ...details }
 }
 console.log(JSON.stringify({

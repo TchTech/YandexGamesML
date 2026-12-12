@@ -1,0 +1,17 @@
+{
+  "name": "yandex-games-ml",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1",
+    "check": "tsc --noEmit",
+    "build": "npm run check && vite build",
+    "evaluate": "node evaluation/run.mjs",
+    "test": "node --test src/ranking/index.test.mjs src/ui/session.test.mjs evaluation/metrics.test.mjs"
+  },
+  "devDependencies": {
+    "typescript": "^7.0.2",
+    "vite": "^8.4.2"
+  }
+}

@@ -1,8 +1,8 @@
 # Evaluation and jury replay
 
-From the integrated root with Node 22.18+ and a Node-compatible TypeScript ranker, run
-`node evaluation/run.mjs`. A project using tsx can use `tsx evaluation/run.mjs`.
-Run `node --test evaluation/metrics.test.mjs` independently.
+From the project root, run `npm run evaluate`. This uses Node.js v26.13.1's
+native TypeScript import support for the shared ranker. Run
+`node --test evaluation/metrics.test.mjs` independently.
 
 The three synthetic profiles in profiles.mjs each have five fixed relevant IDs.
 All remaining IDs in ids.json except the feedback examples are negatives.

@@ -64,3 +64,15 @@ test('description overlap breaks a genre tie', () => {
   assert.equal(top.game.id, 'a')
   assert.equal(top.components.content, 0.3)
 })
+
+test('TF-IDF gives rarer description terms more weight', () => {
+  const sample = [
+    { ...games[0], id: 'source', genres: ['Аркады'], description: 'theoretical common' },
+    { ...games[0], id: 'common', genres: ['Аркады'], description: 'common' },
+    { ...games[0], id: 'rare', genres: ['Аркады'], description: 'theoretical' },
+    { ...games[0], id: 'other', genres: ['Аркады'], description: 'common' },
+  ]
+  const feedback = [{ gameId: 'source', value: 1 }]
+  const ranked = rankGames(sample, { ...empty, feedback }, ['source', 'other'])
+  assert.deepEqual(ranked.map(row => row.game.id), ['rare', 'common'])
+})

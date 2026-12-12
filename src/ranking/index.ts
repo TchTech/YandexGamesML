@@ -26,18 +26,43 @@ export interface RankedGame {
 // Fixed before evaluation. Components are already weighted and sum to score.
 const weights = { preference: 1, feedbackGenre: 0.7, content: 0.3 } as const
 
-// Binary bag of words. Ignore short function words and count each token once.
-function features(game: Game) {
-  return {
-    genres: new Set(game.genres),
-    words: new Set(game.description.toLowerCase().match(/[\p{L}\p{N}]{3,}/gu) ?? []),
-  }
-}
+type Features = { genres: Set<string>; words: Map<string, number> }
 
 function jaccard(a: Set<string>, b: Set<string>): number {
   let common = 0
   for (const key of a) if (b.has(key)) common++
   return common ? common / (a.size + b.size - common) : 0
+}
+
+function textFeatures(catalog: Game[]): Map<string, Features> {
+  const tokens = catalog.map(game =>
+    game.description.toLowerCase().match(/[\p{L}\p{N}]{3,}/gu) ?? [],
+  )
+  const documentFrequency = new Map<string, number>()
+  for (const words of tokens) {
+    for (const word of new Set(words)) {
+      documentFrequency.set(word, (documentFrequency.get(word) ?? 0) + 1)
+    }
+  }
+
+  return new Map(catalog.map((game, index) => {
+    const counts = new Map<string, number>()
+    for (const word of tokens[index]) counts.set(word, (counts.get(word) ?? 0) + 1)
+    const vector = new Map<string, number>()
+    for (const [word, count] of counts) {
+      const idf = Math.log((1 + catalog.length) / (1 + documentFrequency.get(word)!)) + 1
+      vector.set(word, (1 + Math.log(count)) * idf)
+    }
+    const norm = Math.sqrt([...vector.values()].reduce((sum, value) => sum + value ** 2, 0))
+    if (norm) for (const [word, value] of vector) vector.set(word, value / norm)
+    return [game.id, { genres: new Set(game.genres), words: vector }]
+  }))
+}
+
+function cosine(a: Map<string, number>, b: Map<string, number>): number {
+  let score = 0
+  for (const [word, value] of a) score += value * (b.get(word) ?? 0)
+  return score
 }
 
 export function rankGames(
@@ -47,7 +72,7 @@ export function rankGames(
 ): RankedGame[] {
   const preferred = new Set(profile.preferredGenres)
   const seen = new Set(seenIds)
-  const byId = new Map(catalog.map(game => [game.id, features(game)]))
+  const byId = textFeatures(catalog)
   const history = profile.feedback.flatMap(({ gameId, value }) => {
     const item = byId.get(gameId)
     return item ? [{ item, value }] : []
@@ -62,7 +87,7 @@ export function rankGames(
     // Mean signed similarity keeps the feedback scale independent of history size.
     for (const { item, value } of history) {
       feedbackGenre += value * jaccard(genres, item.genres) / history.length
-      content += value * jaccard(words, item.words) / history.length
+      content += value * cosine(words, item.words) / history.length
     }
     const components = {
       preference: weights.preference * jaccard(genres, preferred),

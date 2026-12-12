@@ -23,9 +23,12 @@ rankGames(
 `RankingProfile` contains preferred genre strings and signed feedback entries
 (`gameId`, `value: 1 | -1`). `RankedGame` contains the game, a numeric score,
 and named score components suitable for explaining a recommendation. Ranking
-must be deterministic, exclude seen IDs, and use catalog order to break ties.
-The evaluation baseline is the catalog order, not a second ranking heuristic.
-Keep ranking weights fixed before scoring held-out labels.
+uses TF-IDF/cosine description similarity and Jaccard genre overlap; signed
+feedback combines both similarities. Fixed component weights are preference
+1.0, feedback genre 0.7, and description content 0.3. It must be deterministic,
+exclude seen IDs, and use catalog order to break ties. The evaluation baseline
+is the catalog order, not a second ranking heuristic. Keep ranking weights
+fixed before scoring held-out labels.
 
 ## Profile and event contract
 
