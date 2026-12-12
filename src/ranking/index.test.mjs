@@ -1,0 +1,66 @@
+import assert from 'node:assert/strict'
+import test from 'node:test'
+import catalog from '../../data/catalog.json' with { type: 'json' }
+import { rankGames } from './index.ts'
+
+const empty = { preferredGenres: [], feedback: [] }
+const games = [
+  { ...catalog[0], id: 'z', genres: ['Спорт'], description: 'Теннис' },
+  { ...catalog[0], id: 'a', genres: ['Гонки'], description: 'Дрифт' },
+  { ...catalog[0], id: 'seed', genres: ['Гонки'], description: 'Дрифт' },
+]
+
+test('test catalog has unique IDs and public HTTPS game URLs', () => {
+  assert.ok(catalog.length >= 30)
+  for (const key of ['id', 'launchUrl']) {
+    assert.equal(new Set(catalog.map(game => game[key])).size, catalog.length)
+  }
+  for (const game of catalog) {
+    assert.match(game.id, /^test-.+/)
+    assert.ok(Array.isArray(game.genres) && new Set(game.genres).size >= 2)
+    for (const field of [game.title, game.description, ...game.genres]) {
+      assert.ok(typeof field === 'string' && field.trim())
+    }
+    const url = new URL(game.launchUrl)
+    assert.equal(url.protocol, 'https:')
+    assert.ok(url.hostname.includes('.') && url.pathname.length > 1)
+  }
+})
+
+test('ties retain catalog order across calls', () => {
+  const first = rankGames(games, empty)
+  assert.deepEqual(first.map(row => row.game.id), ['z', 'a', 'seed'])
+  assert.deepEqual(rankGames(games, empty), first)
+})
+
+test('genre preference promotes matching games', () => {
+  const [top] = rankGames(games, { ...empty, preferredGenres: ['Гонки'] })
+  assert.equal(top.game.id, 'a')
+  assert.equal(top.score, 1)
+})
+
+test('seen games are excluded even at exhaustion', () => {
+  assert.deepEqual(rankGames(games, empty, ['a', 'z']).map(row => row.game.id), ['seed'])
+  assert.deepEqual(rankGames(games, empty, games.map(game => game.id)), [])
+})
+
+for (const value of [1, -1]) {
+  test(`feedback ${value} from a seen game changes both components`, () => {
+    const feedback = [{ gameId: 'seed', value }]
+    const rows = rankGames(games, { ...empty, feedback }, ['seed'])
+    const match = rows[value === 1 ? 0 : 1]
+    assert.equal(match.game.id, 'a')
+    assert.equal(match.score, value)
+    assert.deepEqual(match.components, {
+      preference: 0, feedbackGenre: value * 0.7, content: value * 0.3,
+    })
+  })
+}
+
+test('description overlap breaks a genre tie', () => {
+  const sample = games.map(game => ({ ...game, genres: ['Аркады'] }))
+  const feedback = [{ gameId: 'seed', value: 1 }]
+  const [top] = rankGames(sample, { ...empty, feedback }, ['seed'])
+  assert.equal(top.game.id, 'a')
+  assert.equal(top.components.content, 0.3)
+})

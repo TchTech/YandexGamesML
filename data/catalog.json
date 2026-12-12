@@ -1,0 +1,302 @@
+[
+  {
+    "id": "test-moto-x3m",
+    "title": "Moto X3M",
+    "description": "Мотоцикл, трамплины и трюки на время.",
+    "genres": [
+      "Гонки",
+      "Спорт"
+    ],
+    "launchUrl": "https://www.crazygames.com/game/moto-x3m"
+  },
+  {
+    "id": "test-2048",
+    "title": "2048",
+    "description": "Соединяйте одинаковые числа на поле до 2048.",
+    "genres": [
+      "Логика",
+      "Головоломки"
+    ],
+    "launchUrl": "https://www.crazygames.com/game/2048"
+  },
+  {
+    "id": "test-basketball-stars-2019",
+    "title": "Basketball Stars",
+    "description": "Баскетбол один на один, броски в кольцо.",
+    "genres": [
+      "Спорт",
+      "Аркады"
+    ],
+    "launchUrl": "https://www.crazygames.com/game/basketball-stars-2019"
+  },
+  {
+    "id": "test-bloons-tower-defense",
+    "title": "Bloons Tower Defense",
+    "description": "Ставьте башни вдоль дороги, останавливайте волны шариков.",
+    "genres": [
+      "Стратегии",
+      "Защита"
+    ],
+    "launchUrl": "https://www.crazygames.com/game/bloons-tower-defense"
+  },
+  {
+    "id": "test-fireboy-and-watergirl-the-forest-temple",
+    "title": "Fireboy and Watergirl",
+    "description": "Два героя вместе проходят ловушки и собирают кристаллы.",
+    "genres": [
+      "Платформеры",
+      "Головоломки"
+    ],
+    "launchUrl": "https://www.crazygames.com/game/fireboy-and-watergirl-the-forest-temple"
+  },
+  {
+    "id": "test-drift-hunters",
+    "title": "Drift Hunters",
+    "description": "Дрифт на трассе, настройка машины и длинные заносы.",
+    "genres": [
+      "Гонки",
+      "Симуляторы"
+    ],
+    "launchUrl": "https://www.crazygames.com/game/drift-hunters"
+  },
+  {
+    "id": "test-mahjongg-solitaire",
+    "title": "Mahjongg Solitaire",
+    "description": "Ищите одинаковые плитки и убирайте пары.",
+    "genres": [
+      "Логика",
+      "Настольные"
+    ],
+    "launchUrl": "https://www.crazygames.com/game/mahjongg-solitaire"
+  },
+  {
+    "id": "test-basket-random",
+    "title": "Basket Random",
+    "description": "Баскетбол с неожиданной физикой, прыжки и броски в кольцо.",
+    "genres": [
+      "Спорт",
+      "Аркады"
+    ],
+    "launchUrl": "https://www.crazygames.com/game/basket-random"
+  },
+  {
+    "id": "test-cursed-treasure-2",
+    "title": "Cursed Treasure 2",
+    "description": "Стройте башни, защищайте кристаллы от волн врагов.",
+    "genres": [
+      "Стратегии",
+      "Защита"
+    ],
+    "launchUrl": "https://www.crazygames.com/game/cursed-treasure-2"
+  },
+  {
+    "id": "test-ovo",
+    "title": "OvO",
+    "description": "Прыжки и скольжение через ловушки на время.",
+    "genres": [
+      "Платформеры",
+      "Аркады"
+    ],
+    "launchUrl": "https://www.crazygames.com/game/ovo"
+  },
+  {
+    "id": "test-moto-x3m-pool-party",
+    "title": "Moto X3M Pool Party",
+    "description": "Мотоцикл и аквапарк, трюки на время.",
+    "genres": [
+      "Гонки",
+      "Спорт"
+    ],
+    "launchUrl": "https://www.crazygames.com/game/moto-x3m-pool-party"
+  },
+  {
+    "id": "test-solo",
+    "title": "Судоку",
+    "description": "Расставьте числа без повторов в строках и квадратах.",
+    "genres": [
+      "Логика",
+      "Головоломки"
+    ],
+    "launchUrl": "https://www.chiark.greenend.org.uk/~sgtatham/puzzles/js/solo.html"
+  },
+  {
+    "id": "test-soccer-random",
+    "title": "Soccer Random",
+    "description": "Футбол с необычной физикой, забивайте голы в прыжке.",
+    "genres": [
+      "Спорт",
+      "Аркады"
+    ],
+    "launchUrl": "https://www.crazygames.com/game/soccer-random"
+  },
+  {
+    "id": "test-bloons-tower-defense-4",
+    "title": "Bloons Tower Defense 4",
+    "description": "Улучшайте башни и останавливайте волны воздушных шариков.",
+    "genres": [
+      "Стратегии",
+      "Защита"
+    ],
+    "launchUrl": "https://www.crazygames.com/game/bloons-tower-defense-4"
+  },
+  {
+    "id": "test-papas-pizzeria",
+    "title": "Papa’s Pizzeria",
+    "description": "Готовьте пиццу на время и выполняйте заказы.",
+    "genres": [
+      "Симуляторы",
+      "Стратегии"
+    ],
+    "launchUrl": "https://www.crazygames.com/game/papas-pizzeria"
+  },
+  {
+    "id": "test-madalin-stunt-cars-2",
+    "title": "Madalin Stunt Cars 2",
+    "description": "Спортивные машины, трамплины и трюки на большой арене.",
+    "genres": [
+      "Гонки",
+      "Симуляторы"
+    ],
+    "launchUrl": "https://www.crazygames.com/game/madalin-stunt-cars-2"
+  },
+  {
+    "id": "test-chess-free",
+    "title": "Chess Free",
+    "description": "Шахматы на доске, планируйте ходы до мата.",
+    "genres": [
+      "Стратегии",
+      "Настольные"
+    ],
+    "launchUrl": "https://www.crazygames.com/game/chess-free"
+  },
+  {
+    "id": "test-basketbros",
+    "title": "BasketBros",
+    "description": "Уличный баскетбол, перехваты и броски в кольцо.",
+    "genres": [
+      "Спорт",
+      "Аркады"
+    ],
+    "launchUrl": "https://www.crazygames.com/game/basketbros"
+  },
+  {
+    "id": "test-cursed-treasure",
+    "title": "Cursed Treasure",
+    "description": "Охраняйте кристаллы, ставьте башни на пути врагов.",
+    "genres": [
+      "Стратегии",
+      "Защита"
+    ],
+    "launchUrl": "https://www.crazygames.com/game/cursed-treasure"
+  },
+  {
+    "id": "test-doodle-jump",
+    "title": "Doodle Jump",
+    "description": "Прыжки по платформам всё выше и выше.",
+    "genres": [
+      "Платформеры",
+      "Аркады"
+    ],
+    "launchUrl": "https://www.crazygames.com/game/doodle-jump"
+  },
+  {
+    "id": "test-moto-x3m-spooky-land",
+    "title": "Moto X3M Spooky Land",
+    "description": "Мотоцикл, ловушки и трюки на время.",
+    "genres": [
+      "Гонки",
+      "Спорт"
+    ],
+    "launchUrl": "https://www.crazygames.com/game/moto-x3m-spooky-land"
+  },
+  {
+    "id": "test-mines",
+    "title": "Сапёр",
+    "description": "Открывайте клетки на поле, числа указывают на мины.",
+    "genres": [
+      "Логика",
+      "Головоломки"
+    ],
+    "launchUrl": "https://www.chiark.greenend.org.uk/~sgtatham/puzzles/js/mines.html"
+  },
+  {
+    "id": "test-boxing-random",
+    "title": "Boxing Random",
+    "description": "Бокс с непредсказуемой физикой, короткие раунды на двоих.",
+    "genres": [
+      "Спорт",
+      "Аркады"
+    ],
+    "launchUrl": "https://www.crazygames.com/game/boxing-random"
+  },
+  {
+    "id": "test-bloons-tower-defense-3",
+    "title": "Bloons Tower Defense 3",
+    "description": "Выбирайте башни и ловушки против волн шариков.",
+    "genres": [
+      "Стратегии",
+      "Защита"
+    ],
+    "launchUrl": "https://www.crazygames.com/game/bloons-tower-defense-3"
+  },
+  {
+    "id": "test-helix-jump",
+    "title": "Helix Jump",
+    "description": "Вращайте платформы и направляйте прыжки мяча вниз.",
+    "genres": [
+      "Аркады",
+      "Головоломки"
+    ],
+    "launchUrl": "https://www.crazygames.com/game/helix-jump"
+  },
+  {
+    "id": "test-drift-boss",
+    "title": "Drift Boss",
+    "description": "Дрифт на узкой трассе, резкие повороты и заносы.",
+    "genres": [
+      "Гонки",
+      "Аркады"
+    ],
+    "launchUrl": "https://www.crazygames.com/game/drift-boss"
+  },
+  {
+    "id": "test-pegs",
+    "title": "Солитер",
+    "description": "Перепрыгивайте через фишки на доске, пока не останется одна.",
+    "genres": [
+      "Логика",
+      "Настольные"
+    ],
+    "launchUrl": "https://www.chiark.greenend.org.uk/~sgtatham/puzzles/js/pegs.html"
+  },
+  {
+    "id": "test-volley-random",
+    "title": "Volley Random",
+    "description": "Волейбол на двоих, прыжки и подачи через сетку.",
+    "genres": [
+      "Спорт",
+      "Аркады"
+    ],
+    "launchUrl": "https://www.crazygames.com/game/volley-random"
+  },
+  {
+    "id": "test-tower-defense",
+    "title": "Tower Defense",
+    "description": "Стройте башни вдоль дороги и отражайте волны врагов.",
+    "genres": [
+      "Стратегии",
+      "Защита"
+    ],
+    "launchUrl": "https://www.crazygames.com/game/tower-defense"
+  },
+  {
+    "id": "test-fireboy-and-watergirl-5-elements",
+    "title": "Fireboy and Watergirl 5",
+    "description": "Два героя обходят ловушки разных стихий вместе.",
+    "genres": [
+      "Платформеры",
+      "Головоломки"
+    ],
+    "launchUrl": "https://www.crazygames.com/game/fireboy-and-watergirl-5-elements"
+  }
+]
