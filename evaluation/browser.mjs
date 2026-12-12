@@ -1,7 +1,8 @@
 // Acceptance replay against the built app. No local browser profile is reused.
 import assert from "node:assert/strict"
 import { chromium } from "playwright-core"
-import { preview, createServer } from "vite"
+import { preview } from "vite"
+import { existsSync } from "node:fs"
 import { readFile } from "node:fs/promises"
 import catalog from "../data/catalog.json" with { type: "json" }
 
@@ -49,7 +50,9 @@ async function replay(genre, expected) {
     await page.locator("." + vote).click()
     if (genre === "Головоломки" && i === 0) {
       await page.locator(".why").click()
-      assert.match(await page.locator(".explanation").innerText(), /с 3-го места на первое/)
+      const explanation = await page.locator(".explanation").innerText()
+      assert.match(explanation, /21-е место из 29.*1-е из 29/)
+      assert.match(explanation, /с 3-го места на первое/)
       assert.equal(await page.locator(".scores b").last().innerText(), "1,291")
       await page.keyboard.press("Escape")
     }
@@ -106,6 +109,64 @@ async function replay(genre, expected) {
   assert.equal((await profile()).events.length, 1)
   console.log(genre || "Пропуск", elapsed + " мс", firstFive.join(" "), title, "OK")
   await page.close()
+}
+
+async function sharedProfile() {
+  const context = await browser.newContext({ locale: "ru-RU", reducedMotion: "reduce" })
+  context.setDefaultTimeout(6000)
+  context.on("weberror", e => errors.push(e.error().message))
+  const page = await context.newPage()
+  await page.goto(url)
+  await page.locator(".chooser .subtle").press("Enter")
+  const other = await context.newPage()
+  await other.goto(url)
+  await other.locator(".why").click()
+  await other.getByRole("dialog").waitFor()
+
+  // Held Enter reaches the newly focused vote button on the next card.
+  await page.locator(".like").focus()
+  for (let i = 0; i < 3; i++) await page.keyboard.down("Enter")
+  await page.keyboard.up("Enter")
+  await other.getByRole("dialog").waitFor({ state: "hidden" })
+  await other.locator(".saved-item").waitFor()
+  const profile = await page.evaluate(() => JSON.parse(localStorage.getItem("gamesml.profile.v1")))
+  assert.deepEqual(profile.feedback.map(f => f.gameId), [catalog[0].id])
+  assert.equal(profile.shownIds.length, 2)
+  assert.equal(await other.locator("[data-game]").getAttribute("data-game"), profile.currentId)
+
+  await page.locator(".change").click()
+  await other.locator(".reset-link").click()
+  await other.locator("dialog .danger").click()
+  await page.locator(".welcome").waitFor()
+  assert.equal(await page.getByRole("dialog").count(), 0)
+  assert.equal(await page.evaluate(() => localStorage.getItem("gamesml.profile.v1")), null)
+  await context.close()
+  console.log("Held Enter, shared progress and reset across tabs OK")
+}
+
+async function quotaFailure() {
+  const page = await open()
+  await page.goto(url)
+  await page.locator(".chooser .subtle").click()
+  await page.evaluate(() => {
+    localStorage.setItem("other", "keep")
+    Storage.prototype.setItem = () => { throw new DOMException("Full", "QuotaExceededError") }
+  })
+  await page.keyboard.press("ArrowRight")
+  await page.locator(".storage-warning").waitFor()
+  assert.equal(await page.locator(".saved-item strong").innerText(), catalog[0].title)
+  await page.keyboard.press("ArrowLeft")
+  assert.equal(await page.locator(".progress").innerText(), "3 из " + catalog.length)
+
+  // Reset must still remove the last persisted snapshot after writes fail.
+  await page.locator(".reset-link").click()
+  await page.locator("dialog .danger").click()
+  await page.reload()
+  await page.locator(".welcome").waitFor()
+  assert.equal(await page.evaluate(() => localStorage.getItem("gamesml.profile.v1")), null)
+  assert.equal(await page.evaluate(() => localStorage.getItem("other")), "keep")
+  await page.close()
+  console.log("Quota failure, in-memory feedback and reset after reload OK")
 }
 
 async function themes() {
@@ -185,66 +246,63 @@ async function smallScreen(width) {
   await page.close()
 }
 
-// The moderated study is served only by Vite dev. Simulate both assignments,
-// cancellation, expiry and export without creating any participant records.
+// Exercise the second production entry on the same origin as the player app.
 async function study() {
-  const dev = await createServer({ server: { host: "127.0.0.1", port: 0, hmr: false, watch: null } })
-  try {
-    await dev.listen()
-    const page = await open(360, 740)
-    await page.clock.install()
-    await page.goto("http://127.0.0.1:" + dev.httpServer.address().port + "/evaluation/study.html")
-    await page.evaluate(() => {
-      localStorage.setItem("gamesml.profile.v1", "untouched")
-      let first = true
-      crypto.getRandomValues = values => {
-        values[0] = first ? 0 : 255
-        first = false
-        return values
-      }
-    })
-    const click = name => page.getByRole("button", { name, exact: true }).click()
-    for (const name of ["Moto X3M", "2048"]) {
-      await click("Начать")
-      await click("Головоломки")
-      await click("Подобрать игры")
-      assert.equal(await page.locator("h1").innerText(), name)
-      await click("Нравится")
-      await click("Выбрать " + name)
-      await click("Вернуться")
-      await click("Выбрать " + name)
-      await click("Да, выбираю")
-      await click("Следующий участник")
+  const page = await open(360, 740)
+  await page.clock.install()
+  await page.goto(url + "/evaluation/study.html")
+  await page.evaluate(() => {
+    localStorage.setItem("gamesml.profile.v1", "untouched")
+    let first = true
+    crypto.getRandomValues = values => {
+      values[0] = first ? 0 : 255
+      first = false
+      return values
     }
+  })
+  const click = name => page.getByRole("button", { name, exact: true }).click()
+  for (const name of ["Moto X3M", "2048"]) {
     await click("Начать")
-    await click("Завершить без выбора")
+    await click("Головоломки")
+    await click("Подобрать игры")
+    assert.equal(await page.locator("h1").innerText(), name)
+    await click("Нравится")
+    await click("Выбрать " + name)
+    await click("Вернуться")
+    await click("Выбрать " + name)
+    await click("Да, выбираю")
     await click("Следующий участник")
-    await click("Начать")
-    await click("Пропустить")
-    await page.locator(".launch").click()
-    await page.clock.fastForward(92000)
-    await click("Результаты")
-    const [download] = await Promise.all([page.waitForEvent("download"), page.locator("[download]").click()])
-    const { results } = JSON.parse(await readFile(await download.path(), "utf8"))
-    assert.deepEqual(results.map(r => [r.group, r.gameId, r.launch]), [
-      ["catalog", "test-moto-x3m", false], ["personal", "test-2048", false],
-      ["personal", null, false], ["personal", null, false],
-    ])
-    assert.equal(results[3].elapsedMs, 90000)
-    assert.equal(await page.evaluate(() => localStorage.getItem("gamesml.profile.v1")), "untouched")
-    await page.close()
-    console.log("Study arms, timeout, cancellation, export and isolation OK")
-  } finally {
-    await dev.close()
   }
+  await click("Начать")
+  await click("Завершить без выбора")
+  await click("Следующий участник")
+  await click("Начать")
+  await click("Пропустить")
+  await page.locator(".launch").click()
+  await page.clock.fastForward(92000)
+  await click("Результаты")
+  const [download] = await Promise.all([page.waitForEvent("download"), page.locator("[download]").click()])
+  const { results } = JSON.parse(await readFile(await download.path(), "utf8"))
+  assert.deepEqual(results.map(r => [r.group, r.gameId, r.launch]), [
+    ["catalog", "test-moto-x3m", false], ["personal", "test-2048", false],
+    ["personal", null, false], ["personal", null, false],
+  ])
+  assert.equal(results[3].elapsedMs, 90000)
+  assert.equal(await page.evaluate(() => localStorage.getItem("gamesml.profile.v1")), "untouched")
+  await page.close()
+  console.log("Study arms, timeout, cancellation, export and isolation OK")
 }
 
 try {
-  browser = await chromium.launch({ channel: "chrome", headless: true })
-  console.log("Chrome", browser.version(), online ? "Real destinations" : "Offline navigation stubs")
+  const executablePath = process.env.CHROME_PATH || (process.platform === "linux" &&
+    ["/opt/google/chrome/chrome", "/usr/bin/chromium", "/usr/bin/chromium-browser"].find(existsSync))
+  browser = await chromium.launch(executablePath ? { executablePath } : { channel: "chrome" })
+  console.log(executablePath || "Chrome", browser.version(), online ? "Real destinations" : "Offline navigation stubs")
   for (const args of cases) await replay(...args)
+  await sharedProfile()
+  await quotaFailure()
   await themes()
-  for (const width of [320, 360, 390, 768]) await smallScreen(width)
+  for (const width of [280, 320, 360, 390, 768]) await smallScreen(width)
   const page = await open()
   await page.goto(url)
   const covers = await page.evaluate(async urls => Promise.all(urls.map(async src => {

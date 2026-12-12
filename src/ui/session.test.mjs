@@ -1,6 +1,7 @@
 import test from "node:test"
 import assert from "node:assert/strict"
 import { load, PROFILE_KEY } from "../profile/index.ts"
+import { orderComparison, positionChange } from "./explain.ts"
 import { session } from "./session.ts"
 import { rankGames } from "../ranking/index.ts"
 import catalog from "../../data/catalog.json" with { type: "json" }
@@ -224,3 +225,48 @@ for (const initialVote of [1, -1]) {
     assert.equal(sequences.size, 3)
   })
 }
+
+test("reset recovers persistence after quota failure and reports a blocked deletion", () => {
+  const store = memory()
+  const state = session(games, rank, store)
+  state.choose([])
+  const { setItem, removeItem } = store
+  store.setItem = () => { throw Error("Quota exceeded") }
+  state.vote(1)
+  assert.equal(state.persistent, false)
+  store.removeItem = () => { throw Error("Blocked") }
+  assert.equal(state.reset(), false)
+  assert.equal(state.persistent, false)
+  assert.equal(load(store).currentId, "a")
+  store.removeItem = removeItem
+  store.setItem = setItem
+  assert.equal(state.reset(), true)
+  state.choose(["Спорт"])
+  assert.equal(state.persistent, true)
+  const restored = session(games, rank, store)
+  assert.equal(restored.current.id, "d")
+  assert.equal(restored.events.length, 1)
+  assert.deepEqual(restored.feedback, [])
+})
+
+test("catalog, personal and previous positions use the same unseen games", () => {
+  const store = memory()
+  const first = session(catalog, rankGames, store)
+  first.choose(["Головоломки"])
+  assert.deepEqual(orderComparison(catalog, rankGames, first), { baseline: 2, personal: 1, total: 30 })
+  first.vote(1)
+  first.launch(first.saved[0].id)
+  for (const state of [first, session(catalog, rankGames, store)]) {
+    assert.equal(state.current.title, "Сапёр")
+    assert.deepEqual(orderComparison(catalog, rankGames, state), { baseline: 21, personal: 1, total: 29 })
+    assert.equal(positionChange(catalog, rankGames, state).before, 3)
+    assert.equal(state.events.length, 4)
+  }
+  first.choose(["Гонки"])
+  assert.equal(orderComparison(catalog, rankGames, first).total, 28)
+  assert.equal(positionChange(catalog, rankGames, first), undefined)
+  first.reset()
+  assert.equal(orderComparison(catalog, rankGames, first), undefined)
+  first.choose([])
+  assert.deepEqual(orderComparison(catalog, rankGames, first), { baseline: 1, personal: 1, total: 30 })
+})

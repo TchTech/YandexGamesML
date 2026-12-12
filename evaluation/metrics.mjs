@@ -36,10 +36,11 @@ export function evaluate(catalog, rankGames, fixture, { benchmark = false } = {}
   assert([...labels.values()].every(value => value === 0 || value === 1), 'Non-binary label')
 
   // Remove exactly the same examples even when their values are hidden.
-  const result = { name, candidates: baseline.length }
+  const result = { name, candidates: baseline.length, orders: {} }
   function record(key, order) {
     assert.deepEqual([...order].sort(), candidates, 'Candidate mismatch: ' + key)
     result[key] = precision5(order, labels)
+    result.orders[key] = order
     result[key + 'Top'] = order.slice(0, 5)
   }
   record('baseline', baseline)

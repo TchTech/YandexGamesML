@@ -1,3 +1,4 @@
+import { PROFILE_KEY } from "../profile/index.ts"
 import { session } from "./session.ts"
 import type { Card, Rank } from "./session.ts"
 import { button, dialog, el, icon, picture, swipe } from "./elements.ts"
@@ -33,11 +34,13 @@ export function mountApp<T extends Card>(
   study?: { select: (game: T) => void; stop: () => void },
 ) {
   // A moderated trial always starts fresh and must never touch a player's profile.
-  const state = session(games, rank, study ? null : storage())
+  const local = study ? null : storage()
+  let state = session(games, rank, local)
   const order = Object.keys(symbols)
   const genres = [...new Set(games.flatMap(g => g.genres))]
     .sort((a,b) => order.indexOf(a) - order.indexOf(b))
-  const alert = el("div", "storage-warning", "Память браузера недоступна. После обновления страницы изменения могут потеряться.")
+  const memoryWarning = "Память браузера недоступна. После обновления страницы изменения могут потеряться."
+  const alert = el("div", "storage-warning", memoryWarning)
   alert.setAttribute("role", "status")
   const live = el("div", "sr")
   live.setAttribute("role", "status")
@@ -88,7 +91,9 @@ export function mountApp<T extends Card>(
     actions.append(button("Отмена", "subtle", () => box.close()),
       button("Сбросить всё", "danger", () => {
         box.close()
-        state.reset()
+        alert.textContent = state.reset() ? memoryWarning :
+          "Не удалось удалить данные из браузера. После обновления прежний профиль может вернуться."
+        live.textContent = ""
         render(true)
       }))
   }
@@ -237,15 +242,34 @@ export function mountApp<T extends Card>(
   }
 
   function onKey(e: KeyboardEvent) {
+    // The next vote button inherits focus. Holding Enter must rate only one game.
+    if (e.repeat && e.key === "Enter" && document.activeElement?.matches(".vote")) {
+      e.preventDefault()
+      return
+    }
     if (e.repeat || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || !state.current
       || document.querySelector("dialog[open]") || document.activeElement?.closest("aside, header") || e.defaultPrevented) return
     if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return
     e.preventDefault()
     vote(e.key === "ArrowRight" ? 1 : -1)
   }
+
+  function onStorage(e: StorageEvent) {
+    if (e.storageArea !== local || (e.key !== PROFILE_KEY && e.key !== null)) return
+    if (!state.persistent && e.newValue !== null) return
+    // Read the latest snapshot. Queued storage events may already be out of date.
+    state = session(games, rank, local)
+    alert.textContent = memoryWarning
+    document.querySelector<HTMLDialogElement>("dialog[open]")?.close()
+    render()
+    live.textContent = state.onboarding ? "Профиль сброшен в другой вкладке." : "Профиль обновлён в другой вкладке."
+  }
+
+  if (local) window.addEventListener("storage", onStorage)
   document.addEventListener("keydown", onKey)
   render()
   return () => {
+    window.removeEventListener("storage", onStorage)
     document.removeEventListener("keydown", onKey)
     live.remove()
   }
