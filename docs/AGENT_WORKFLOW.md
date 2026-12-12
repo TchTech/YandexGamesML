@@ -79,6 +79,10 @@ decision record. The agent reports branch, commit, paths, checks, evidence, and
 risks. The coordinator reviews the PR. Settled product decisions do not need
 to be re-approved for each task.
 
+Before Orca creates its worktree, fetch and verify that the selected base is
+current remote main. Orca may use a stale local main branch. Record the exact
+starting SHA in the task evidence.
+
 The coordinator integrates only after checking scope, diff, and worker
 evidence. Run these gates on the integration branch:
 

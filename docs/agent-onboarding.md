@@ -3,6 +3,22 @@
 Use this brief when a teammate starts from a clean clone without project chat
 history. The coordinator replaces the bracketed fields before assigning work.
 
+## Start from current main
+
+Before creating an Orca worktree, fetch the repository and verify that the
+selected base is the current remote default branch:
+
+```sh
+git fetch origin
+git rev-parse origin/main
+gh api repos/TchTech/YandexGamesML/branches/main --jq .commit.sha
+```
+
+The two commit IDs must match. Create the worktree from `origin/main`, not a
+possibly stale local `main`. If they differ, fast-forward local main when it
+is safe, or use the current remote commit as the worktree base. Report the
+starting SHA in the completion report.
+
 ## Task
 
 - Goal and user story: [one observable outcome]
