@@ -1,0 +1,5 @@
+schema: spec-driven
+skip_specs: true
+created: 2026-12-12
+goal: Provide a repeatable research-to-approval-to-implementation workflow
+  before further product architecture or visual changes.
