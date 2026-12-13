@@ -1,18 +1,21 @@
 import { session } from "./session.ts"
 import type { Card, Rank } from "./session.ts"
 import { button, dialog, el, icon, picture, swipe } from "./elements.ts"
+import type { Icon } from "./elements.ts"
 import { explain, interests } from "./explain.ts"
+import { savedLibrary } from "./library.ts"
+import type { SavedView } from "./library.ts"
 import { themeButton } from "./theme.ts"
 import "./style.css"
 
-const symbols: Record<string, string> = {
-  "Гонки": "🏎️", "Головоломки": "🧩", "Спорт": "⚽",
-  "Аркады": "👾", "Стратегии": "♟️", "Логика": "🧠",
-  "Платформеры": "🕹️", "Защита": "🛡️",
-  "Симуляторы": "✈️", "Настольные": "🎲",
-}
+const genreIcons = new Map<string, Icon>([
+  ["Гонки", "race"], ["Головоломки", "puzzle"], ["Спорт", "sport"],
+  ["Аркады", "arcade"], ["Стратегии", "strategy"], ["Логика", "logic"],
+  ["Платформеры", "platform"], ["Защита", "defense"], ["Симуляторы", "simulation"],
+  ["Настольные", "board"],
+])
 
-function help() {
+function help(gameCount: number) {
   const tips = el("div", "tips")
   for (const [title, text] of [
     ["Выберите жанры или пропустите", "Без предпочтений начнём по порядку каталога. Жанры можно изменить в любой момент."],
@@ -20,7 +23,7 @@ function help() {
     ["Загляните в подборку", "В разделе «Почему эта игра?» видно, как ваши ответы меняют порядок рекомендаций."],
     ["Запустите игру", "Ссылка откроется в новой вкладке. Для игры понадобится интернет. Вернувшись, вы продолжите с той же карточки."],
   ]) tips.append(el("h3", "", title), el("p", "", text))
-  tips.append(el("p", "muted note", "Тестовый каталог из 30 игр. Обложки — иллюстрации. Профиль хранится в этом браузере."))
+  tips.append(el("p", "muted note", `Тестовый каталог · ${gameCount} игр. Обложки — иллюстрации. Профиль хранится в этом браузере.`))
   dialog("Как это работает", tips)
 }
 
@@ -34,23 +37,37 @@ export function mountApp<T extends Card>(
 ) {
   // A moderated trial always starts fresh and must never touch a player's profile.
   const state = session(games, rank, study ? null : storage())
-  const order = Object.keys(symbols)
-  const genres = [...new Set(games.flatMap(g => g.genres))]
-    .sort((a,b) => order.indexOf(a) - order.indexOf(b))
+  const availableGenres = new Set(games.flatMap(game => game.genres))
+  const genres = [
+    ...[...genreIcons.keys()].filter(genre => availableGenres.delete(genre)),
+    ...[...availableGenres].sort((a, b) => a.localeCompare(b, "ru")),
+  ]
   const alert = el("div", "storage-warning", "Память браузера недоступна. После обновления страницы изменения могут потеряться.")
   alert.setAttribute("role", "status")
   const live = el("div", "sr")
   live.setAttribute("role", "status")
   document.body.append(live)
+  type Screen = "home" | "feed" | "saved" | "profile"
+  let screen: Screen = state.onboarding ? "home" : "feed"
+  let details: T | undefined
+  const savedView: SavedView = { query: "", genre: "", page: 0 }
+
+  function navigate(next: Screen) {
+    details = undefined
+    screen = next
+    render(true)
+  }
+
+  function openGame(game: T) {
+    details = game
+    render(true)
+  }
 
   function chooser(editing: boolean) {
     const form = el("div", "chooser")
     if (!editing) {
-      const title = el("h1", "welcome-title", "Во что сыграть ")
-      title.append(el("span", "", "дальше?"))
-      form.append(title, el("p", "subtitle", study ? "Выберите любимые жанры или пропустите этот шаг." : "Выберите любимые жанры, и мы подберём игры по вашему вкусу."))
-    } else {
-      form.append(el("p", "muted", "При смене жанров покажем следующую игру. Оценки и сохранённые останутся."))
+      const title = el("h1", "welcome-title", "Во что сыграть дальше?")
+      form.append(title, el("p", "subtitle", study ? "Выберите любимые жанры или пропустите этот шаг." : "Выберите жанры, чтобы начать подбор. Игры будут появляться по одной."))
     }
     const selected = new Set(state.genres)
     const group = el("div", "genres")
@@ -62,22 +79,27 @@ export function mountApp<T extends Card>(
         else selected.add(genre)
         chip.setAttribute("aria-pressed", String(selected.has(genre)))
       })
-      const symbol = el("span", "emoji", symbols[genre] ?? "🎮")
-      symbol.setAttribute("aria-hidden", "true")
-      chip.prepend(symbol)
+      const glyph = genreIcons.get(genre) ?? "arcade"
+      chip.dataset.genreIcon = glyph
+      const badge = el("span", "genre-icon")
+      badge.append(icon(glyph))
+      chip.prepend(badge)
+      const check = icon("tick")
+      check.classList.add("genre-check")
+      chip.append(check)
       chip.setAttribute("aria-pressed", String(selected.has(genre)))
       group.append(chip)
     }
     const actions = el("div", "actions")
     function apply(values: string[]) {
-      form.closest("dialog")?.close()
       state.choose(values)
-      render(true)
+      navigate("feed")
     }
-    const submit = button(editing ? "Применить" : "Подобрать игры", "primary", () => apply([...selected]))
+    const submit = button(editing ? "Применить" : "Подобрать игры", editing ? "subtle apply-genres" : "primary", () => apply([...selected]))
     submit.append(icon(editing ? "tick" : "arrow"))
-    actions.append(submit, editing ? button("Отмена", "subtle", () => form.closest("dialog")?.close())
-      : button("Пропустить", "subtle", () => apply([])))
+    actions.append(submit)
+    if (screen === "home" && !state.onboarding) actions.append(button("К подборке", "subtle", () => navigate("feed")))
+    else if (!editing) actions.append(button("Пропустить", "subtle", () => apply([])))
     form.append(group, actions)
     return form
   }
@@ -89,7 +111,8 @@ export function mountApp<T extends Card>(
       button("Сбросить всё", "danger", () => {
         box.close()
         state.reset()
-        render(true)
+        Object.assign(savedView, { query: "", genre: "", page: 0 })
+        navigate("home")
       }))
   }
 
@@ -120,20 +143,21 @@ export function mountApp<T extends Card>(
 
   function saves(saved: T[]) {
     const panel = el("section", "panel saves")
-    panel.id = "saved"
-    panel.tabIndex = -1
-    const title = el("h2")
+    const title = el("h2", "saved-title")
     title.append(icon("heart"), "Сохранённые", el("span", "count", String(saved.length)))
     panel.append(title)
     if (!saved.length) panel.append(el("p", "muted", "Нажмите «Нравится», чтобы вернуться к игре позже."))
     const list = el("div", "list")
-    for (const game of saved) {
+    for (const game of study ? saved : saved.slice(0, 4)) {
       const row = el("div", "saved-item")
       if (game.imageUrl) row.append(picture(game.imageUrl, "thumbnail"))
-      row.append(el("strong", "", game.title), play(game, true))
+      const name = study ? el("strong", "", game.title) : button(game.title, "saved-name", () => openGame(game))
+      row.append(name, play(game, true))
       list.append(row)
     }
     panel.append(list)
+    if (!study && saved.length > 4)
+      panel.append(button("Все сохранённые", "text", () => navigate("saved")))
     return panel
   }
 
@@ -153,7 +177,7 @@ export function mountApp<T extends Card>(
     const game = state.current
     if (!game) {
       panel.classList.add("finished")
-      panel.append(picture("/astro.webp", "avatar"), el("h1", "", "Вы посмотрели все игры"),
+      panel.append(el("h1", "", "Вы посмотрели все игры"),
         el("p", "muted", study ? "Можно выбрать игру из сохранённых или завершить поиск." :
           hasSaved ? "Играйте в сохранённые или начните подбор заново." :
             "Сбросьте историю, чтобы начать новую подборку."), study ?
@@ -168,7 +192,7 @@ export function mountApp<T extends Card>(
       cover.append(img)
     }
     const counter = el("span", "progress")
-    counter.append(icon("layers"), state.shownCount + " из " + games.length)
+    counter.textContent = state.shownCount + " из " + games.length
     cover.append(counter)
     swipe(cover, vote)
     const info = el("div", "info")
@@ -176,54 +200,121 @@ export function mountApp<T extends Card>(
     for (const genre of game.genres) tags.append(el("span", "", genre))
     const row = el("div", "row metadata")
     row.append(tags)
-    if (!study) row.append(button("Почему эта игра?", "text why", () => explain(games, rank, state), "spark"))
+    if (!study) {
+      const links = el("div", "card-links")
+      links.append(button("Об игре", "text", () => openGame(game)),
+        button("Почему эта игра?", "text why", () => explain(games, rank, state), "spark"))
+      row.append(links)
+    }
     const controls = el("div", "controls")
     const no = button("Не моё", "vote dislike", () => vote(-1), "cross")
     const yes = button("Нравится", "vote like", () => vote(1), "heart")
     no.setAttribute("aria-keyshortcuts", "ArrowLeft")
     yes.setAttribute("aria-keyshortcuts", "ArrowRight")
-    controls.append(no, play(game), yes)
-    info.append(row, el("h1", "", game.title), el("p", "description", game.description), controls)
+    controls.append(play(game), no, yes)
+    info.append(el("h1", "", game.title), row, el("p", "description", game.description), controls)
     panel.append(cover, info)
+    return panel
+  }
+
+  function gamePage(game: T) {
+    const panel = el("article", "panel game-detail")
+    const back = button("Назад", "text detail-back", () => navigate(screen))
+    const tags = el("div", "tags")
+    for (const genre of game.genres) tags.append(el("span", "", genre))
+    panel.append(back, el("h1", "", game.title), tags)
+    if (game.imageUrl) panel.append(picture(game.imageUrl, "detail-art"))
+    panel.append(el("p", "description", game.description), play(game))
+    return panel
+  }
+
+  function profilePage(savedCount: number) {
+    const summary = el("section", "panel profile-summary")
+    const identity = el("div", "profile-identity")
+    const portrait = el("span", "avatar-disc")
+    portrait.append(icon("person"))
+    const label = el("div")
+    label.append(el("h1", "", "Профиль"), el("p", "muted", "Гость · Данные в этом браузере"))
+    identity.append(portrait, label)
+    summary.append(identity)
+    const totals = el("dl", "profile-totals")
+    const launches = state.events.filter(event => event.type === "launch").length
+    for (const [label, amount] of [
+      ["Показы", state.shownCount], ["Оценки", state.feedback.length],
+      ["Сохранённые", savedCount], ["Переходы в игры", launches],
+    ] as const) {
+      const item = el("div")
+      item.append(el("dt", "", label), el("dd", "", String(amount)))
+      totals.append(item)
+    }
+    const genres = el("div", "tags")
+    for (const genre of state.genres) genres.append(el("span", "", genre))
+    summary.append(totals, el("h2", "", "Выбранные жанры"))
+    summary.append(genres.childElementCount ? genres : el("p", "muted", "Жанры не выбраны."))
+    const panel = el("div", "profile-content")
+    panel.append(summary, interests(state), button("Сбросить всё", "text reset-link", reset, "reset"))
     return panel
   }
 
   function render(focus = false) {
     const saved = state.saved
-    const header = el("header", "row")
-    const brand = el("div", "brand", "Игронавт")
-    brand.prepend(picture("/mark.svg", "mark"))
+    const header = el("header")
+    const masthead = el("div", "row masthead")
+    const brand = study ? el("div", "brand", "Игронавт")
+      : button("Игронавт", "brand", () => navigate("home"))
+    if (!study) brand.setAttribute("aria-label", "Игронавт, на главную")
     const tools = el("div", "tools")
     if (study) tools.append(button("Завершить без выбора", "text", study.stop))
     else {
-      const about = button("Как это работает", "text help", help, "help")
+      const about = button("Как это работает", "text help", () => help(games.length), "help")
       about.setAttribute("aria-label", "Как это работает")
       tools.append(about)
     }
-    if (!state.onboarding) {
-      const jump = button(String(saved.length), "quick", () => {
-        const panel = document.getElementById("saved")!
-        panel.scrollIntoView({ block: "nearest" })
-        panel.focus({ preventScroll: true })
-      }, "heart")
-      jump.setAttribute("aria-label", "Сохранённые игры, " + saved.length)
-      tools.prepend(jump)
+    if (!study) {
+      const profile = button("", "profile-entry", () => navigate("profile"))
+      profile.setAttribute("aria-label", "Профиль")
+      profile.title = "Профиль"
+      if (screen === "profile") profile.setAttribute("aria-current", "page")
+      const avatar = el("span", "avatar-disc")
+      avatar.append(icon("person"))
+      profile.append(avatar)
+      tools.append(themeButton, profile)
     }
-    if (!study) tools.append(themeButton)
-    header.append(brand, tools)
-    const page = el("div", state.onboarding ? "welcome panel" : "feed")
-    if (state.onboarding) {
-      const art = el("picture", "welcome-art")
-      const wide = el("source")
-      wide.media = "(max-width: 900px)"
-      wide.srcset = "/astro-wide.webp"
-      art.append(wide, picture("/astro.webp", "mascot"))
-      page.append(chooser(false), art)
+    masthead.append(brand)
+    header.append(masthead)
+    if (!study && !state.onboarding) {
+      const nav = el("nav", "navigation")
+      nav.setAttribute("aria-label", "Разделы")
+      const sections = [
+        ["home", "Главная"], ["feed", "Подборка"], ["saved", "Сохранённые"],
+      ] as const
+      for (const [section, label] of sections) {
+        const item = button(label, "nav-item", () => navigate(section))
+        if (section === screen && !details) item.setAttribute("aria-current", "page")
+        nav.append(item)
+      }
+      masthead.append(nav)
+    }
+    masthead.append(tools)
+    const page = el("main")
+    if (details) {
+      page.className = "game-page"
+      page.append(gamePage(details))
+    } else if (screen === "home") {
+      page.className = "welcome panel"
+      page.append(chooser(false))
+    } else if (screen === "saved") {
+      page.className = "saved-page"
+      page.append(...savedLibrary(saved, savedView, openGame, play, () => navigate("feed")))
+    } else if (screen === "profile") {
+      page.className = "profile-page"
+      page.append(profilePage(saved.length))
     } else {
-      const edit = button("Изменить жанры", "text change", () => dialog("Изменить жанры", chooser(true)), "sliders")
+      page.className = "feed"
+      const filters = el("section", "panel filters")
+      filters.append(el("h2", "", "Жанры"), chooser(true))
       const side = el("aside")
-      side.append(interests(state, edit), saves(saved))
-      if (!study) side.append(button("Сбросить всё", "text reset-link", reset, "reset"))
+      side.append(filters, saves(saved))
       page.append(card(saved.length > 0), side)
     }
     alert.hidden = Boolean(study) || state.persistent
@@ -237,7 +328,7 @@ export function mountApp<T extends Card>(
   }
 
   function onKey(e: KeyboardEvent) {
-    if (e.repeat || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || !state.current
+    if (e.repeat || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || screen !== "feed" || details || !state.current
       || document.querySelector("dialog[open]") || document.activeElement?.closest("aside, header") || e.defaultPrevented) return
     if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return
     e.preventDefault()

@@ -328,5 +328,305 @@
     ],
     "launchUrl": "https://www.crazygames.com/game/fireboy-and-watergirl-5-elements",
     "imageUrl": "/covers/test-fireboy-and-watergirl-5-elements.webp"
+  },
+  {
+    "id": "test-burnout-drift",
+    "title": "Burnout Drift",
+    "description": "Дрифт на трассе, настройка машины и очки за длинные заносы.",
+    "genres": [
+      "Гонки",
+      "Симуляторы"
+    ],
+    "launchUrl": "https://www.crazygames.com/game/burnout-drift"
+  },
+  {
+    "id": "test-drift-escape",
+    "title": "Drift Escape",
+    "description": "Удерживайте дрифт на поворотах улиц и ускользайте от погони.",
+    "genres": [
+      "Гонки",
+      "Аркады"
+    ],
+    "launchUrl": "https://www.crazygames.com/game/drift-escape"
+  },
+  {
+    "id": "test-drift-no-limit",
+    "title": "Drift No Limit",
+    "description": "Настройка машины, дрифт на открытой трассе и очки за управляемые заносы.",
+    "genres": [
+      "Гонки",
+      "Симуляторы"
+    ],
+    "launchUrl": "https://www.crazygames.com/game/drift-no-limit"
+  },
+  {
+    "id": "test-racing-limits",
+    "title": "Racing Limits",
+    "description": "Обгоняйте машины в плотном дорожном потоке; здесь важны реакция и скорость.",
+    "genres": [
+      "Гонки",
+      "Аркады"
+    ],
+    "launchUrl": "https://www.crazygames.com/game/racing-limits"
+  },
+  {
+    "id": "test-highway-racer-2",
+    "title": "Highway Racer 2",
+    "description": "Обгоняйте дорожный поток, меняйте полосу и следите за дистанцией на шоссе.",
+    "genres": [
+      "Гонки",
+      "Аркады"
+    ],
+    "launchUrl": "https://www.crazygames.com/game/highway-racer-2"
+  },
+  {
+    "id": "test-highway-racer",
+    "title": "Highway Racer",
+    "description": "На скорости обгоняйте машины на шоссе и избегайте ударов в дорожном потоке.",
+    "genres": [
+      "Гонки",
+      "Аркады"
+    ],
+    "launchUrl": "https://www.crazygames.com/game/highway-racer"
+  },
+  {
+    "id": "test-super-bike-the-champion",
+    "title": "Super Bike the Champion",
+    "description": "Мотоцикл на кольцевой трассе: обгоняйте соперников и следите за поворотами.",
+    "genres": [
+      "Гонки",
+      "Спорт"
+    ],
+    "launchUrl": "https://www.crazygames.com/game/super-bike-the-champion"
+  },
+  {
+    "id": "test-mx-offroad-master",
+    "title": "MX Offroad Master",
+    "description": "Езжайте на велосипеде по склонам, удерживайте равновесие и преодолевайте перепады.",
+    "genres": [
+      "Гонки",
+      "Спорт"
+    ],
+    "launchUrl": "https://www.crazygames.com/game/mx-offroad-master"
+  },
+  {
+    "id": "test-happy-wheels",
+    "title": "Happy Wheels",
+    "description": "Полоса препятствий, трамплины, ловушки и трюки с физикой транспорта.",
+    "genres": [
+      "Платформеры",
+      "Аркады"
+    ],
+    "launchUrl": "https://www.crazygames.com/game/happy-wheels"
+  },
+  {
+    "id": "test-trial-bike-epic-stunts",
+    "title": "Trial Bike Epic Stunts",
+    "description": "Мотоцикл, трамплины и баланс на полосе препятствий: выполняйте трюки и не падайте.",
+    "genres": [
+      "Гонки",
+      "Спорт"
+    ],
+    "launchUrl": "https://www.crazygames.com/game/trial-bike-epic-stunts"
+  },
+  {
+    "id": "test-russian-car-driver-zil-130",
+    "title": "Russian Car Driver ZIL 130",
+    "description": "Управляйте грузовиком, соблюдайте правила в дорожном потоке и выполняйте рейсы.",
+    "genres": [
+      "Симуляторы",
+      "Гонки"
+    ],
+    "launchUrl": "https://www.crazygames.com/game/russian-car-driver-zil-130"
+  },
+  {
+    "id": "test-drift-io",
+    "title": "Drift.io",
+    "description": "Соревнуйтесь на трассе и проходите повороты в управляемом заносе.",
+    "genres": [
+      "Гонки",
+      "Аркады"
+    ],
+    "launchUrl": "https://www.crazygames.com/game/drift-io"
+  },
+  {
+    "id": "test-net",
+    "title": "Электросеть",
+    "description": "Поворачивайте элементы на поле, соединяйте провода в сеть и не оставляйте разрывов.",
+    "genres": [
+      "Логика",
+      "Головоломки"
+    ],
+    "launchUrl": "https://www.chiark.greenend.org.uk/~sgtatham/puzzles/js/net.html"
+  },
+  {
+    "id": "test-bridges",
+    "title": "Мосты",
+    "description": "Соединяйте острова мостами. Числа указывают, сколько мостов выходит из каждого острова.",
+    "genres": [
+      "Логика",
+      "Головоломки"
+    ],
+    "launchUrl": "https://www.chiark.greenend.org.uk/~sgtatham/puzzles/js/bridges.html"
+  },
+  {
+    "id": "test-slant",
+    "title": "Диагонали",
+    "description": "Заполните поле диагоналями. Числа в углах задают ограничения, замкнутые циклы запрещены.",
+    "genres": [
+      "Логика",
+      "Головоломки"
+    ],
+    "launchUrl": "https://www.chiark.greenend.org.uk/~sgtatham/puzzles/js/slant.html"
+  },
+  {
+    "id": "test-tents",
+    "title": "Палатки",
+    "description": "Разместите палатки у деревьев. Числа подсказывают количество палаток в строках и столбцах.",
+    "genres": [
+      "Логика",
+      "Головоломки"
+    ],
+    "launchUrl": "https://www.chiark.greenend.org.uk/~sgtatham/puzzles/js/tents.html"
+  },
+  {
+    "id": "test-tracks",
+    "title": "Железная дорога",
+    "description": "Соедините концы трассы рельсами по числовым подсказкам на краях поля.",
+    "genres": [
+      "Логика",
+      "Головоломки"
+    ],
+    "launchUrl": "https://www.chiark.greenend.org.uk/~sgtatham/puzzles/js/tracks.html"
+  },
+  {
+    "id": "test-keen",
+    "title": "Арифметические клетки",
+    "description": "Расставьте числа без повторов и соблюдайте арифметические условия каждой области.",
+    "genres": [
+      "Логика",
+      "Головоломки"
+    ],
+    "launchUrl": "https://www.chiark.greenend.org.uk/~sgtatham/puzzles/js/keen.html"
+  },
+  {
+    "id": "test-signpost",
+    "title": "Указатели",
+    "description": "Постройте цепочку клеток по направлениям стрелок и открытым числам на поле.",
+    "genres": [
+      "Логика",
+      "Головоломки"
+    ],
+    "launchUrl": "https://www.chiark.greenend.org.uk/~sgtatham/puzzles/js/signpost.html"
+  },
+  {
+    "id": "test-fifteen",
+    "title": "Пятнашки",
+    "description": "Сдвигайте плитки через пустую клетку, пока числа не встанут по порядку.",
+    "genres": [
+      "Логика",
+      "Настольные"
+    ],
+    "launchUrl": "https://www.chiark.greenend.org.uk/~sgtatham/puzzles/js/fifteen.html"
+  },
+  {
+    "id": "test-twiddle",
+    "title": "Повороты плиток",
+    "description": "Вращайте группы плиток и восстановите порядок чисел на поле.",
+    "genres": [
+      "Логика",
+      "Настольные"
+    ],
+    "launchUrl": "https://www.chiark.greenend.org.uk/~sgtatham/puzzles/js/twiddle.html"
+  },
+  {
+    "id": "test-cube",
+    "title": "Куб и клетки",
+    "description": "Катайте куб по полю и переносите метки с клеток на его грани.",
+    "genres": [
+      "Головоломки",
+      "Настольные"
+    ],
+    "launchUrl": "https://www.chiark.greenend.org.uk/~sgtatham/puzzles/js/cube.html"
+  },
+  {
+    "id": "test-loopy",
+    "title": "Петля",
+    "description": "Проведите замкнутую линию и учтите число отрезков вокруг каждой клетки.",
+    "genres": [
+      "Логика",
+      "Головоломки"
+    ],
+    "launchUrl": "https://www.chiark.greenend.org.uk/~sgtatham/puzzles/js/loopy.html"
+  },
+  {
+    "id": "test-blackbox",
+    "title": "Чёрный ящик",
+    "description": "Запускайте лучи в поле и по траекториям вычисляйте положение скрытых шариков.",
+    "genres": [
+      "Логика",
+      "Головоломки"
+    ],
+    "launchUrl": "https://www.chiark.greenend.org.uk/~sgtatham/puzzles/js/blackbox.html"
+  },
+  {
+    "id": "test-inertia",
+    "title": "Инерция",
+    "description": "Управляйте движением по инерции, собирайте кристаллы и избегайте мин на пути.",
+    "genres": [
+      "Головоломки",
+      "Аркады"
+    ],
+    "launchUrl": "https://www.chiark.greenend.org.uk/~sgtatham/puzzles/js/inertia.html"
+  },
+  {
+    "id": "test-range",
+    "title": "Видимость",
+    "description": "Затемняйте клетки, чтобы из каждой числовой клетки было видно нужное число соседей.",
+    "genres": [
+      "Логика",
+      "Головоломки"
+    ],
+    "launchUrl": "https://www.chiark.greenend.org.uk/~sgtatham/puzzles/js/range.html"
+  },
+  {
+    "id": "test-mosaic",
+    "title": "Мозаика",
+    "description": "Восстановите рисунок, сверяя число закрашенных клеток вокруг каждой подсказки.",
+    "genres": [
+      "Логика",
+      "Головоломки"
+    ],
+    "launchUrl": "https://www.chiark.greenend.org.uk/~sgtatham/puzzles/js/mosaic.html"
+  },
+  {
+    "id": "test-map",
+    "title": "Карта цветов",
+    "description": "Раскрасьте карту так, чтобы соседние области имели разные цвета.",
+    "genres": [
+      "Логика",
+      "Головоломки"
+    ],
+    "launchUrl": "https://www.chiark.greenend.org.uk/~sgtatham/puzzles/js/map.html"
+  },
+  {
+    "id": "test-dominosa",
+    "title": "Домино из чисел",
+    "description": "Разбейте поле на костяшки домино так, чтобы ни одна пара не повторялась.",
+    "genres": [
+      "Логика",
+      "Настольные"
+    ],
+    "launchUrl": "https://www.chiark.greenend.org.uk/~sgtatham/puzzles/js/dominosa.html"
+  },
+  {
+    "id": "test-filling",
+    "title": "Числовые области",
+    "description": "Разделите поле на области, размер которых соответствует числам в их клетках.",
+    "genres": [
+      "Логика",
+      "Головоломки"
+    ],
+    "launchUrl": "https://www.chiark.greenend.org.uk/~sgtatham/puzzles/js/filling.html"
   }
 ]

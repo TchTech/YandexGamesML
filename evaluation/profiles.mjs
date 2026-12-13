@@ -41,4 +41,17 @@ export const additionalProfiles = [
   ])
 ]
 
-export const profiles = [...originalProfiles, ...additionalProfiles]
+// Same starting genre, same candidate split, opposite signs.
+export const contrastProfiles = [
+  profile('Controlled drifting', ['Гонки'], [['drift-escape', 1], ['racing-limits', -1]], [
+    'drift-boss', 'drift-hunters', 'burnout-drift', 'drift-no-limit', 'drift-io'
+  ]),
+  profile('Traffic and speed', ['Гонки'], [['drift-escape', -1], ['racing-limits', 1]], [
+    'highway-racer', 'highway-racer-2', 'super-bike-the-champion', 'russian-car-driver-zil-130'
+  ]),
+  profile('Stunts across genres', ['Гонки'], [['moto-x3m', 1], ['drift-hunters', -1]], [
+    'trial-bike-epic-stunts', 'moto-x3m-spooky-land', 'madalin-stunt-cars-2', 'happy-wheels', 'ovo'
+  ])
+]
+
+export const profiles = [...originalProfiles, ...additionalProfiles, ...contrastProfiles]
