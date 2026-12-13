@@ -7,9 +7,9 @@ import catalog from "../data/catalog.json" with { type: "json" }
 
 const online = process.argv.includes("--online")
 const cases = [
-  ["", ["moto-x3m", "moto-x3m-spooky-land", "madalin-stunt-cars-2", "2048", "mines"]],
-  ["Головоломки", ["2048", "mines", "solo", "fireboy-and-watergirl-the-forest-temple", "fireboy-and-watergirl-5-elements"]],
-  ["Гонки", ["moto-x3m", "moto-x3m-spooky-land", "madalin-stunt-cars-2", "drift-boss", "moto-x3m-pool-party"]],
+  ["", ["moto-x3m", "moto-x3m-spooky-land", "madalin-stunt-cars-2", "2048", "net"]],
+  ["Головоломки", ["2048", "net", "mines", "fireboy-and-watergirl-the-forest-temple", "fireboy-and-watergirl-5-elements"]],
+  ["Гонки", ["moto-x3m", "moto-x3m-spooky-land", "madalin-stunt-cars-2", "drift-boss", "drift-io"]],
 ]
 const errors = []
 const server = await preview({ preview: { host: "127.0.0.1", port: 0, open: false } })
@@ -49,14 +49,26 @@ async function replay(genre, expected) {
     await page.locator("." + vote).click()
     if (genre === "Головоломки" && i === 0) {
       await page.locator(".why").click()
-      assert.match(await page.locator(".explanation").innerText(), /с 3-го места на первое/)
-      assert.equal(await page.locator(".scores b").last().innerText(), "1,291")
+      assert.match(await page.locator(".explanation").innerText(), /с 6-го места на первое/)
+      assert.equal(await page.locator(".scores b").last().innerText(), "1,268")
       await page.keyboard.press("Escape")
     }
   }
   const firstFive = (await profile()).shownIds
   assert.deepEqual(firstFive, expected.map(name => "test-" + name))
   assert.equal(await page.locator(".saved-item").count(), 2)
+  const snapshot = await profile()
+  await page.getByRole("button", { name: "Об игре", exact: true }).click()
+  await page.locator(".game-detail .launch").waitFor()
+  await page.getByRole("button", { name: "Назад", exact: true }).click()
+  assert.equal(await current(), snapshot.currentId)
+  await page.getByRole("button", { name: "Сохранённые", exact: true }).click()
+  await page.locator(".saved-page .saved-item").first().waitFor()
+  assert.equal(await page.locator(".saved-page .saved-item").count(), 2)
+  await page.locator(".saved-page .saved-name").first().click()
+  await page.locator(".game-detail .launch").waitFor()
+  await page.getByRole("button", { name: "Назад", exact: true }).click()
+  assert.deepEqual(await profile(), snapshot)
   const target = catalog.find(g => g.id === firstFive[0])
   const link = page.locator(".saved-item a").last()
   assert.equal(await link.getAttribute("href"), target.launchUrl)
@@ -78,11 +90,17 @@ async function replay(genre, expected) {
   const logged = (await profile()).events.at(-1)
   assert.equal(logged.type, "launch")
   assert.equal(logged.gameId, firstFive[0])
+  await page.getByRole("button", { name: "Подборка", exact: true }).click()
   await checkReload()
   assert.equal(await page.locator(".saved-item").count(), 2)
-  await page.locator(".change").click()
-  await page.getByRole("button", { name: "Логика", exact: true }).click()
-  await page.locator("dialog .primary").click()
+  const beforeHome = await profile()
+  await page.getByRole("button", { name: "Главная", exact: true }).click()
+  await page.getByRole("heading", { name: "Во что сыграть дальше?" }).waitFor()
+  await page.getByRole("button", { name: "К подборке", exact: true }).click()
+  assert.deepEqual(await profile(), beforeHome)
+  const filters = page.locator(".filters")
+  await filters.getByRole("button", { name: "Логика", exact: true }).click()
+  await filters.getByRole("button", { name: "Применить", exact: true }).click()
   assert.deepEqual((await profile()).preferredGenres, [...(genre ? [genre] : []), "Логика"])
   assert.equal((await profile()).shownIds.length, 6)
   assert.deepEqual((await profile()).feedback.map(f => f.value), [1, -1, -1, 1])
@@ -95,6 +113,10 @@ async function replay(genre, expected) {
   assert.equal(events.filter(e => e.type === "feedback").length, catalog.length - 1)
   assert.equal(events.filter(e => e.type === "launch").length, 1)
   assert.ok(events.every(e => shownIds.includes(e.gameId) && new Date(e.timestamp).toISOString() === e.timestamp))
+  await page.getByRole("button", { name: "Профиль", exact: true }).click()
+  assert.deepEqual(await page.locator(".profile-totals dd").allTextContents(),
+    [String(catalog.length), String(catalog.length - 1), "2", "1"])
+  assert.deepEqual((await profile()).events, events)
   await page.locator(".reset-link").click()
   await page.locator("dialog .subtle").click()
   assert.deepEqual((await profile()).events, events)
@@ -130,6 +152,7 @@ async function themes() {
   assert.equal(await scheme(), "light")
   assert.equal(await profile(), before)
   await page.emulateMedia({ colorScheme: "dark" })
+  await page.getByRole("button", { name: "Профиль", exact: true }).click()
   await page.locator(".reset-link").click()
   await page.locator("dialog .danger").click()
   await page.reload()
@@ -149,6 +172,77 @@ async function themes() {
   await blocked.locator(".storage-warning").waitFor()
   await blocked.close()
   console.log("System and manual themes, reload, keyboard, reset and blocked storage OK")
+}
+
+async function largeSavedLibrary() {
+  const page = await open(360, 740)
+  const ids = catalog.map(game => game.id)
+  await page.addInitScript(shownIds => {
+    const timestamp = new Date().toISOString()
+    localStorage.setItem("gamesml.profile.v1", JSON.stringify({
+      version: 1, preferredGenres: [], shownIds, currentId: null, events: [],
+      feedback: shownIds.map(gameId => ({ gameId, value: 1, timestamp })),
+    }))
+  }, ids)
+  await page.goto(url)
+  await page.getByRole("button", { name: "Сохранённые", exact: true }).click()
+
+  const cards = page.locator(".library-card")
+  const visibleIds = () => cards.evaluateAll(nodes => nodes.map(node => node.dataset.game))
+  assert.equal(await cards.count(), 12)
+  const first = await visibleIds()
+  await page.getByRole("button", { name: "Дальше", exact: true }).click()
+  assert.equal(await cards.count(), 12)
+  assert.ok((await visibleIds()).every(id => !first.includes(id)))
+  await page.getByRole("button", { name: "Назад", exact: true }).click()
+  assert.deepEqual(await visibleIds(), first)
+
+  const genre = page.getByLabel("Жанр", { exact: true })
+  await genre.selectOption("Гонки")
+  assert.ok((await visibleIds()).every(id => catalog.find(game => game.id === id).genres.includes("Гонки")))
+  const search = page.getByRole("searchbox", { name: "Поиск" })
+  await search.fill("moto x3m")
+  assert.ok(await cards.count() >= 1)
+  await cards.first().locator(".saved-name").click()
+  await page.locator(".game-detail .launch").waitFor()
+  await page.getByRole("button", { name: "Назад", exact: true }).click()
+  assert.equal(await search.inputValue(), "moto x3m")
+  assert.equal(await genre.inputValue(), "Гонки")
+  await search.fill("нет такой игры 999")
+  assert.equal(await cards.count(), 0)
+  await page.getByText("По этим фильтрам ничего не найдено.").waitFor()
+  await page.getByRole("button", { name: "Сбросить фильтры" }).click()
+  assert.equal(await cards.count(), 12)
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
+  await page.close()
+  console.log("Saved library pagination, genre and text filters, and return OK")
+}
+
+async function quotaRecovery() {
+  const page = await open()
+  const profile = () => page.evaluate(() => localStorage.getItem("gamesml.profile.v1"))
+
+  await page.goto(url)
+  await page.evaluate(() => {
+    Storage.prototype.setItem = () => { throw new DOMException("Demo quota", "QuotaExceededError") }
+  })
+  await page.locator(".chooser .subtle").click()
+  await page.locator(".like").click()
+  await page.locator(".storage-warning").waitFor()
+  await page.locator(".saved-item").waitFor()
+  assert.equal(await profile(), null)
+
+  await page.reload()
+  await page.locator(".chooser .subtle").click()
+  await page.locator(".like").click()
+  const saved = await profile()
+  assert.equal(JSON.parse(saved).feedback.length, 1)
+  await page.reload()
+  await page.locator(".saved-item").waitFor()
+  assert.equal(await profile(), saved)
+  assert.equal(await page.locator(".storage-warning").isVisible(), false)
+  await page.close()
+  console.log("Quota error, in-memory fallback and recovery after reload OK")
 }
 
 async function smallScreen(width) {
@@ -176,10 +270,15 @@ async function smallScreen(width) {
   await page.mouse.down()
   await page.mouse.move(x + 135, y + 10)
   await page.mouse.up()
-  assert.equal(await page.locator(".saved-item strong").innerText(), initial)
-  await page.locator(".change").click()
+  assert.equal(await page.locator(".saved-item .saved-name").innerText(), initial)
+  await page.locator(".filters .genre").first().waitFor()
   await checkLayout()
-  await page.keyboard.press("Escape")
+  for (const target of ["header .help", "header .theme", "header .profile-entry", ".launch", ".like", ".dislike"]) {
+    const glyph = page.locator(target + " svg").first()
+    assert.ok(await glyph.isVisible(), target + " icon is hidden")
+    const bounds = await glyph.boundingBox()
+    assert.ok(bounds.width >= 16 && bounds.height >= 16, target + " icon is too small")
+  }
   await page.locator(".why").click()
   await checkLayout()
   await page.close()
@@ -244,6 +343,8 @@ try {
   console.log("Chrome", browser.version(), online ? "Real destinations" : "Offline navigation stubs")
   for (const args of cases) await replay(...args)
   await themes()
+  await quotaRecovery()
+  await largeSavedLibrary()
   for (const width of [320, 360, 390, 768]) await smallScreen(width)
   const page = await open()
   await page.goto(url)
@@ -252,7 +353,7 @@ try {
     img.src = src
     await img.decode()
     return img.naturalWidth > 0
-  })), catalog.map(g => g.imageUrl))
+  })), catalog.flatMap(g => g.imageUrl ? [g.imageUrl] : []))
   assert.ok(covers.every(Boolean))
   await study()
   assert.deepEqual(errors, [])

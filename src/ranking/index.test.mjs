@@ -10,14 +10,14 @@ const games = [
   { ...catalog[0], id: 'seed', genres: ['Гонки'], description: 'Дрифт' },
 ]
 
-test('test catalog has unique IDs, public HTTPS URLs and local covers', () => {
-  assert.ok(catalog.length >= 30)
+test('test catalog has unique IDs, public HTTPS URLs and valid optional covers', () => {
+  assert.ok(catalog.length >= 60)
   for (const key of ['id', 'launchUrl']) {
     assert.equal(new Set(catalog.map(game => game[key])).size, catalog.length)
   }
   for (const game of catalog) {
     assert.match(game.id, /^test-[a-z0-9-]+$/)
-    assert.equal(game.imageUrl, `/covers/${game.id}.webp`)
+    if (game.imageUrl) assert.equal(game.imageUrl, `/covers/${game.id}.webp`)
     assert.ok(Array.isArray(game.genres) && new Set(game.genres).size >= 2)
     for (const field of [game.title, game.description, ...game.genres]) {
       assert.ok(typeof field === 'string' && field.trim())

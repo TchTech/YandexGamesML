@@ -58,16 +58,11 @@ export function explain<T extends Card>(games: T[], rank: Rank<T>, state: Sessio
   dialog("Почему эта игра?", body)
 }
 
-export function interests<T extends Card>(state: Session<T>, edit: HTMLButtonElement) {
+export function interests<T extends Card>(state: Session<T>) {
   const panel = el("section", "panel interests")
-  const head = el("div", "row")
   const title = el("h2")
   title.append(icon("bars"), "Интересы")
-  head.append(title, edit)
-  panel.append(head)
-  const genres = el("div", "tags")
-  for (const g of state.genres) genres.append(el("span", "", g))
-  if (genres.childNodes.length) panel.append(genres)
+  panel.append(title)
   const signals = new Map<string, number>()
   for (const vote of state.feedback) {
     const game = state.gameById(vote.gameId)

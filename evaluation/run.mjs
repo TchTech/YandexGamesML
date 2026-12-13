@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import catalog from '../data/catalog.json' with { type: 'json' }
 import { rankGames } from '../src/ranking/index.ts'
 import ids from './ids.json' with { type: 'json' }
-import { profiles, originalProfiles } from './profiles.mjs'
+import { profiles, originalProfiles, contrastProfiles } from './profiles.mjs'
 import { evaluate, timing } from './metrics.mjs'
 
 assert.deepEqual(catalog.map(game => game.id), ids, 'Catalog order differs from frozen baseline')
@@ -34,9 +34,30 @@ const puzzleTrace = {
   feedback, before: trace([]), afterLike: trace(feedback.slice(0, 1)), after: trace(feedback)
 }
 
+function positions(profile, feedback, targets) {
+  const seen = profile.feedback.map(vote => vote.gameId)
+  const ranked = rankGames(catalog, { preferredGenres: profile.preferredGenres, feedback }, seen)
+  const order = new Map(ranked.map(({ game }, index) => [game.id, index + 1]))
+  for (const id of targets) assert(order.has(id), 'Trace game is missing: ' + id)
+  return Object.fromEntries(targets.map(id => [id, order.get(id)]))
+}
+
+const [drifting, traffic, stunts] = contrastProfiles
+const racingTargets = ['test-drift-boss', 'test-highway-racer']
+const stuntTargets = ['test-happy-wheels']
+const contrastTrace = {
+  genresOnly: positions(drifting, [], racingTargets),
+  drifting: positions(drifting, drifting.feedback, racingTargets),
+  traffic: positions(traffic, traffic.feedback, racingTargets),
+  crossGenre: {
+    genresOnly: positions(stunts, [], stuntTargets),
+    personalized: positions(stunts, stunts.feedback, stuntTargets)
+  }
+}
+
 if (process.argv.includes('--json')) {
   console.log(JSON.stringify({
-    precisionAt5: results, mean, originalMean, additionalMean, timing, puzzleTrace
+    precisionAt5: results, mean, originalMean, additionalMean, timing, puzzleTrace, contrastTrace
   }, null, 2))
 } else {
   const titles = new Map(catalog.map(g => [g.id, g.title]))
@@ -66,5 +87,14 @@ if (process.argv.includes('--json')) {
     console.log(`${label}  ·  место ${row.position}  ·  ${fixed(row.score)} = ${fixed(preference)} + ${fixed(feedbackGenre)} + ${fixed(content)}`)
     console.log('  ' + row.top.map(id => titles.get(id)).join(' → '))
   }
+  console.log('\nГонки · Одинаковые начальные жанры и кандидаты · Места Drift Boss / Highway Racer')
+  for (const [label, pair] of [
+    ['Только жанры', contrastTrace.genresOnly],
+    ['+ Drift Escape, − Racing Limits', contrastTrace.drifting],
+    ['− Drift Escape, + Racing Limits', contrastTrace.traffic],
+  ]) console.log(label + ' · ' + racingTargets.map(id => pair[id]).join(' / '))
+  console.log('Happy Wheels, без жанра «Гонки» · + Moto X3M, − Drift Hunters · место ' +
+    contrastTrace.crossGenre.genresOnly[stuntTargets[0]] + ' → ' +
+    contrastTrace.crossGenre.personalized[stuntTargets[0]])
   console.log('\nВсе топ-5 и точные значения · npm run --silent evaluate -- --json')
 }
